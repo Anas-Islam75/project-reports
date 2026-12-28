@@ -456,6 +456,7 @@ async function openReport(id, type, p) {
   if (restore) R.answers = { ...kept.answers, ...Object.fromEntries(R.fixed.map(f => [f, R.answers[f]])) };
   store.set('unsaved', null);
   if (R.canEdit) R.questions.filter(q => q.type === 'Table').forEach(settle);
+  if (R.canEdit && team().length === 1 && isBlank(R.answers.reporter) && R.questions.some(q => q.id === 'reporter')) R.answers.reporter = team()[0];
   draw(); scrollTo(0, 0); main.focus({ preventScroll: true });
   if (restore) changed();
 }
@@ -537,6 +538,12 @@ function eventTotals(q, rows) {
 }
 const lonely = q => q.label === q.section;   // the section heading already says it
 
+/* Whoever prepares the report is normally one of the project's directors, so their names are offered. Anyone else can be typed. */
+const team = () => String(R.answers.directors || '').split('\n').map(tidy).filter(Boolean);
+function reporterBox(id, v, said) {
+  const names = team(), same = n => n.normalize('NFC') === tidy(v).normalize('NFC');
+  return `<select id="${id}" data-q="reporter" ${said}><option value="">Choose a name…</option>${names.map(n => `<option ${same(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}${v && !names.some(same) ? `<option selected>${esc(v)}</option>` : ''}<option value="other">Someone not in this list…</option></select>`;
+}
 function field(q) {
   if (R.fixed.includes(q.id) && /^Project (revised )?budget$/.test(q.carry)) return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id] || (q.carry === 'Project budget' ? 'Not entered yet' : 'No revised budget'))}</div><p class="help">Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
   if (R.fixed.includes(q.id)) return `<div class="q" id="f-${esc(q.id)}-q"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id])}</div><button class="link" data-act="info" data-id="${esc(R.projectId)}" aria-label="Change ${esc(q.label)}">Change</button></div>`;
@@ -544,6 +551,7 @@ function field(q) {
   const number = q.type === 'Number' || q.type === 'Percent';
   const box = q.type === 'Table' ? table(q, true)
     : q.info === 'Director names' ? picker(`id="${id}" data-q="${esc(q.id)}"`, v)
+    : q.id === 'reporter' && team().length ? reporterBox(id, v, said)
     : q.type === 'Long text' ? `<textarea id="${id}" data-q="${esc(q.id)}" ${said}>${esc(v)}</textarea>`
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
@@ -760,12 +768,15 @@ main.addEventListener('input', e => {
   if (e.target.matches('.person input')) return picked(e.target.closest('.picker'));
   const t = e.target, id = t.dataset.q; if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
   if (t.dataset.r) { const q = R.questions.find(x => x.id === id); rowsOf(q)[t.dataset.r][t.dataset.c] = t.value; retotal(q); }
-  else { R.answers[id] = t.value; R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
+  else { R.answers[id] = t.value; if (id === 'directors' && $('f-reporter-q')) redraw(R.questions.find(q => q.id === 'reporter')); R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
   if (R.errors[id]) { delete R.errors[id]; const box = $('f-' + id + '-q'); box.classList.remove('bad'); box.querySelector('.err').remove(); t.removeAttribute('aria-invalid'); }
   changed();
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.q === 'reporter' && t.value === 'other') {
+    R.answers.reporter = ''; t.outerHTML = `<input id="${t.id}" data-q="reporter" aria-required="true" placeholder="Name, designation, office">`; $('f-reporter').focus();
+  }
   if (t.matches('[data-comp]') && t.value) {
     const box = t.previousElementSibling; box.value = t.value; box.dispatchEvent(new Event('input', { bubbles: true })); t.value = '';
   }
