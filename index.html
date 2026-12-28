@@ -150,13 +150,13 @@ const division = () => D.me.role === 'Project Division';
 function pages() {
   const mine = D.projects.some(p => p.mine);
   return [...(division() ? [['board', 'All reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []),
-    ...(division() ? [['admin', 'Admin panel']] : [])];
+    ...(D.me.admin ? [['admin', 'Admin panel']] : [])];
 }
 const ADMIN = [['budgets', 'Approved budgets'], ['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']];
 function draw() {
   $('brand').textContent = D ? D.name : $('brand').textContent;
   if (!D) return;
-  const list = pages(), asked = location.hash.slice(1), admin = division() && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
+  const list = pages(), asked = location.hash.slice(1), admin = D.me.admin && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
   const here = admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span>${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
