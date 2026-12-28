@@ -61,6 +61,7 @@ tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width
 .file{background:var(--soft);padding:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:var(--red)}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:4px solid var(--ink);padding:12px 0;margin-top:32px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar span{margin-right:auto;color:var(--mute)}
 form.box{background:var(--soft);padding:20px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:end}form.box label{font-weight:600}form.box .full{grid-column:1/-1}
+.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.money{text-align:right;max-width:180px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 16px;font-weight:400}.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;width:fit-content;max-width:560px;background:var(--fill);color:var(--onfill);padding:12px 18px;z-index:5}
 @media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
@@ -147,15 +148,19 @@ const division = () => D.me.role === 'Project Division';
 function pages() {
   const mine = D.projects.some(p => p.mine);
   return [...(division() ? [['board', 'All reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []),
-    ...(division() ? [['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']] : [])];
+    ...(division() ? [['admin', 'Admin panel']] : [])];
 }
+const ADMIN = [['budgets', 'Approved budgets'], ['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']];
 function draw() {
   $('brand').textContent = D ? D.name : $('brand').textContent;
   if (!D) return;
-  const list = pages(), here = list.some(p => p[0] === location.hash.slice(1)) ? location.hash.slice(1) : list[0][0];
-  $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  const list = pages(), asked = location.hash.slice(1), admin = division() && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
+  const here = admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
+  $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span>${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
-  main.innerHTML = R ? reportPage() : V.info ? infoPage() : { board, mine: minePage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  const sub = admin ? `<nav class="sub" aria-label="Admin panel">${ADMIN.map(([id, t]) => `<a href="#${id}" ${id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
+  main.innerHTML = R ? reportPage() : V.info ? infoPage() : sub + { board, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  budgetChanged();
 }
 
 function board() {
@@ -210,6 +215,102 @@ function minePage() {
 }
 
 const inTeam = (project, person) => project.directors.some(d => d.toLowerCase() === person.email.toLowerCase());
+/* Only Project Division sees this page. Reports always show the amount entered here. */
+function budgetsPage() {
+  const live = D.projects.filter(p => p.active);
+  return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. It appears in every monthly and quarterly report by itself, and officers cannot change it. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.</p>
+  <div class="box" style="background:var(--soft);padding:20px;margin-bottom:24px"><h3>Upload all budgets together</h3><p>Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.</p>
+  <div class="row"><button type="button" class="alt" data-act="budgetList">Download the list</button><label class="btn" for="budgetFile" style="position:relative">Upload a file<input id="budgetFile" type="file" accept=".xlsx,.csv,.txt" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
+  <div id="budgetNote" role="status"></div></div>
+  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label for="b-${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.id)}</small></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"></div><small id="w-${esc(p.id)}"></small></div>`).join('')}</div>
+  <div class="bar"><span id="budgetTotal"></span><button>Save budgets</button></div></form>`;
+}
+const budgetBoxes = () => [...document.querySelectorAll('#budgetForm input')];
+function budgetChanged() {
+  if (!$('budgetForm')) return;
+  const boxes = budgetBoxes(), changed = boxes.filter(b => plain(b.value) !== plain(b.defaultValue));
+  boxes.forEach(b => { $('w-' + b.name).textContent = changed.includes(b) ? 'Was ' + (b.defaultValue || 'blank') : ''; });
+  $('budgetTotal').textContent = `Total ${lakh(total(boxes.map(b => b.value)) || 0)}${changed.length ? `, ${changed.length} not saved yet` : ''}`;
+}
+/* Reads the cells of every sheet in an Excel file, without needing any other software. */
+async function readExcel(buffer) {
+  const v = new DataView(buffer), files = {};
+  let end = buffer.byteLength - 22;
+  while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error('This is not an Excel (.xlsx) file. In Excel, choose Save As and pick Excel Workbook (.xlsx).');
+  for (let i = v.getUint16(end + 10, true), at = v.getUint32(end + 16, true); i > 0; i--) {
+    const size = n => v.getUint16(at + n, true), name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, size(28)));
+    files[name] = { packed: size(10) === 8, length: v.getUint32(at + 20, true), at: v.getUint32(at + 42, true) };
+    at += 46 + size(28) + size(30) + size(32);
+  }
+  const xml = async f => {
+    const from = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), part = new Blob([new Uint8Array(buffer, from, f.length)]).stream();
+    return new DOMParser().parseFromString(await new Response(f.packed ? part.pipeThrough(new DecompressionStream('deflate-raw')) : part).text(), 'text/xml');
+  };
+  const all = (node, tag) => [...node.getElementsByTagNameNS('*', tag)], words = n => all(n, 't').map(t => t.textContent).join('');
+  const shared = files['xl/sharedStrings.xml'] ? all(await xml(files['xl/sharedStrings.xml']), 'si').map(words) : [], sheets = [];
+  for (const name of Object.keys(files).filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n))) {
+    sheets.push(all(await xml(files[name]), 'row').map(row => {
+      const cells = [];
+      all(row, 'c').forEach((c, i) => {
+        const letters = (c.getAttribute('r') || '').replace(/\d/g, ''), at = letters ? [...letters].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1 : i;
+        const value = all(c, 'v')[0]?.textContent ?? '';
+        cells[at] = c.getAttribute('t') === 's' ? shared[value] : c.getAttribute('t') === 'inlineStr' ? words(c) : value;
+      });
+      return Array.from(cells, x => x ?? '');
+    }));
+  }
+  return sheets;
+}
+function readCsv(text) {
+  const first = text.split('\n')[0], cut = ['\t', ';', ','].find(c => first.includes(c)) || ',', rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === cut || c === '\n') { rows.at(-1).push(cell.trim()); cell = ''; if (c === '\n') rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell.trim());
+  return rows;
+}
+/* Finds each project's amount by its number (P1) or name. Anything unclear is reported, never guessed. */
+function findBudgets(sheets, projects) {
+  const norm = s => String(s).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ''), found = {}, unclear = new Set(), unknown = [];
+  const amount = c => /^\d+(\.\d+)?(e-?\d+)?$/i.test(plain(c)) ? String(Math.round(plain(c) * 1e6) / 1e6) : '';
+  sheets.forEach(rows => {
+    let column = -1;
+    rows.forEach(row => {
+      const p = projects.find(p => row.some(c => c === p.id)) || projects.find(p => row.some(c => c && norm(c) === norm(p.name)));
+      const heads = row.map((c, i) => /budget|বাজেট|বরাদ্দ/i.test(c) ? i : -1).filter(i => i >= 0), approved = heads.filter(i => /approved|অনুমোদিত/i.test(row[i]));
+      if (!p) {
+        if (heads.length) column = approved.length === 1 ? approved[0] : heads.length === 1 ? heads[0] : -1;
+        else { const name = row.find(c => /\p{L}{3}/u.test(c)); if (name && row.some(amount) && !/^(total|মোট|সর্বমোট)/i.test(name.trim())) unknown.push(name); }
+        return;
+      }
+      const at = row.findIndex(c => c === p.id || norm(c) === norm(p.name)), numbers = row.slice(at + 1).filter(amount);
+      const value = column >= 0 && row[column] ? amount(row[column]) : numbers.length === 1 ? amount(numbers[0]) : '';
+      if (!value && !numbers.length && !(column >= 0 && row[column])) return; // no amount given, so nothing changes
+      if (!+value || (p.id in found && found[p.id] !== value)) unclear.add(p); else found[p.id] = value;
+    });
+  });
+  unclear.forEach(p => delete found[p.id]);
+  return { found, unclear: [...unclear].map(p => p.name), unknown, missing: projects.filter(p => !(p.id in found) && !unclear.has(p)).map(p => p.name) };
+}
+async function uploadBudgets(file) {
+  if (file.size > 5e6) throw new Error('This file is too big. Upload only the budget list.');
+  const buffer = await file.arrayBuffer(), b = new Uint8Array(buffer);
+  if (/\.xls$/i.test(file.name)) throw new Error('This is an old Excel file. In Excel, choose Save As and pick Excel Workbook (.xlsx).');
+  const text = () => new TextDecoder(b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : 'utf-8').decode(buffer);
+  const r = findBudgets(/\.xlsx$/i.test(file.name) ? await readExcel(buffer) : [readCsv(text())], D.projects.filter(p => p.active));
+  budgetBoxes().forEach(x => { if (r.found[x.name]) x.value = r.found[x.name]; });
+  budgetChanged();
+  const n = Object.keys(r.found).length, changed = budgetBoxes().filter(x => plain(x.value) !== plain(x.defaultValue)).length, names = (t, l) => l.length ? `<p class="red">${t}</p><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('budgetNote').innerHTML = `<p style="margin-top:16px"><b>${n ? `Found the budgets of ${n} project${n === 1 ? '' : 's'}. ${changed ? `${changed} differ${changed === 1 ? 's' : ''} from what is saved. Check the list below, then press Save budgets.` : 'They are the same as what is already saved.'}` : 'No budgets were found in this file.'}</b></p>
+  ${names('The amount for these projects is not clear in the file, so they were left as they are:', r.unclear)}${names('These names in the file do not match any project:', r.unknown)}${n ? names('These projects are not in the file, so they were left as they are:', r.missing) : ''}`;
+}
+
 function projectsPage() {
   const live = D.projects.filter(p => p.active), bare = live.filter(p => !p.directors.length).length;
   const e = V.edit === 'new' ? { id: '', name: '', from: D.periods.Monthly[0].id, budget: '', directors: [], active: true } : D.projects.find(p => p.id === V.edit);
@@ -269,6 +370,7 @@ const star = q => q.required ? ' <span class="star" aria-hidden="true">*</span>'
 const lonely = q => q.label === q.section;   // the section heading already says it
 
 function field(q) {
+  if (R.fixed.includes(q.id) && q.carry === 'Project budget') return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id] || 'Not entered yet')}</div><p class="help">Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
   if (R.fixed.includes(q.id)) return `<div class="q" id="f-${esc(q.id)}-q"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id])}</div><button class="link" data-act="info" data-id="${esc(R.projectId)}" aria-label="Change ${esc(q.label)}">Change</button></div>`;
   const v = R.answers[q.id] ?? '', id = 'f-' + esc(q.id), err = R.errors[q.id], said = (err ? `aria-invalid="true" aria-describedby="${id}-e"` : '') + (q.required ? ' aria-required="true"' : '');
   const number = q.type === 'Number' || q.type === 'Percent';
@@ -398,6 +500,12 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  budgetList: () => {
+    const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const rows = [['ID', 'Project', 'Approved budget (lakh taka)'], ...D.projects.filter(p => p.active).map(p => [p.id, p.name, p.budget])];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'Approved budgets.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  },
   info: async b => {
     if (!canLeave()) return;
     const report = R ? [R.projectId, R.type, R.period.id] : null;
@@ -453,7 +561,7 @@ function canLeave() { if (R && uploading()) { toast('Files are still uploading. 
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) busy(b, () => acts[b.dataset.act](b)); });
 main.addEventListener('input', e => {
-  const t = e.target, id = t.dataset.q; if (!id) return;
+  const t = e.target, id = t.dataset.q; if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
   if (t.dataset.r) { const q = R.questions.find(x => x.id === id); rowsOf(q)[t.dataset.r][t.dataset.c] = t.value; retotal(q); }
   else { R.answers[id] = t.value; R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
   if (R.errors[id]) { delete R.errors[id]; const box = $('f-' + id + '-q'); box.classList.remove('bad'); box.querySelector('.err').remove(); t.removeAttribute('aria-invalid'); }
@@ -461,6 +569,7 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'budgetFile') { const file = t.files[0]; t.value = ''; if (file) busy(t, () => uploadBudgets(file)); }
   if (t.id === 'pick') { for (const file of t.files) U.push({ uid: 'u' + Math.random().toString(36).slice(2), file, done: 0, at: at() }); t.value = ''; drawFiles(); pump(); }
   if (t.dataset.cap) { const f = R.files.find(x => x.id === t.dataset.cap); f.caption = t.value; busy(null, () => api('setCaption', { ...at(), fileId: f.id, caption: t.value })); }
 });
@@ -470,6 +579,11 @@ main.addEventListener('submit', e => {
     if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: o.newEmails });
     if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new' });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
+    if (e.target.id === 'budgetForm') {
+      const budgets = Object.fromEntries(budgetBoxes().filter(b => plain(b.value) !== plain(b.defaultValue)).map(b => [b.name, b.value]));
+      if (!Object.keys(budgets).length) return toast('There is nothing new to save.');
+      const { changed } = await api('saveBudgets', { budgets }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
+    }
     if (e.target.id === 'infoForm') {
       await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
       await acts.infoBack(); return toast('Saved. Every new report will use this.');
