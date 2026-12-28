@@ -40,6 +40,7 @@ a{color:inherit;text-underline-offset:3px}
 input,select,textarea{font:inherit;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid #8ba598;border-radius:10px;background:var(--bg);color:var(--ink)}
 input:hover,select:hover,textarea:hover{border-color:var(--fill)}
 input[type=checkbox]{width:20px;min-height:20px;accent-color:#0a5a43;margin:0;flex:none}
+select{appearance:none;-webkit-appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230a5a43' stroke-width='2'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;text-overflow:ellipsis}
 textarea{min-height:110px;resize:vertical}
 section,.box,.paper{border-radius:20px;padding:clamp(18px,2.6vw,30px);margin-bottom:24px}
 .list{border-radius:20px;overflow:hidden;margin-bottom:24px}section .list{border-radius:0;margin:0 0 22px;border-top:1px solid var(--line)}section .list:last-child{margin:0}section .item{padding-inline:0}
@@ -78,6 +79,7 @@ form.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230p
 .hint{background:#e6f4fa;color:#0f3444;border-radius:14px;padding:14px 18px;margin:0 0 14px;font-size:16px;--fill:#0b6186;--onfill:#fff}.hint ul{margin:6px 0 10px;padding-left:20px}.hint p{margin:0 0 8px}.hint summary{cursor:pointer;font-weight:600}main>.hint{margin-bottom:24px}
 .person{display:flex;gap:10px;align-items:center;margin-bottom:8px}.money{text-align:right;max-width:180px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 16px;font-weight:400}.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important;overflow-wrap:anywhere}
+#fresh{position:sticky;top:0;z-index:6;background:#ffc02e;color:#13261d;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;font-weight:600;--fill:#0a5a43;--onfill:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;width:fit-content;max-width:560px;background:#ffc02e;color:#13261d;font-weight:600;border-radius:12px;padding:12px 20px;z-index:5;box-shadow:0 6px 24px #0006}
 /* First page */
 body.welcome main{padding:0;position:relative;display:flex;flex-direction:column}
@@ -92,6 +94,7 @@ body.welcome main{padding:0;position:relative;display:flex;flex-direction:column
 </style>
 </head>
 <body>
+<div id="fresh" role="status" hidden></div>
 <div id="demo" hidden></div>
 <header><div class="brand"><img src="logo.png" alt="BARD logo" width="58" height="58"><span><strong>Project Division, BARD</strong><span id="brand">Project reporting portal</span></span></div><nav id="nav" aria-label="Pages"></nav><div id="who"></div></header>
 <main id="main" tabindex="-1"><p>Loading…</p></main>
@@ -541,7 +544,7 @@ const lonely = q => q.label === q.section;   // the section heading already says
 /* Whoever prepares the report is normally one of the project's directors, so their names are offered. Anyone else can be typed. */
 const team = () => String(R.answers.directors || '').split('\n').map(tidy).filter(Boolean);
 function reporterBox(id, v, said) {
-  const names = team(), same = n => n.normalize('NFC') === tidy(v).normalize('NFC');
+  const names = team().length ? team() : D.faculty.map(f => f.text), same = n => n.normalize('NFC') === tidy(v).normalize('NFC');
   return `<select id="${id}" data-q="reporter" ${said}><option value="">Choose a name…</option>${names.map(n => `<option ${same(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}${v && !names.some(same) ? `<option selected>${esc(v)}</option>` : ''}<option value="other">Someone not in this list…</option></select>`;
 }
 function field(q) {
@@ -551,7 +554,7 @@ function field(q) {
   const number = q.type === 'Number' || q.type === 'Percent';
   const box = q.type === 'Table' ? table(q, true)
     : q.info === 'Director names' ? picker(`id="${id}" data-q="${esc(q.id)}"`, v)
-    : q.id === 'reporter' && team().length ? reporterBox(id, v, said)
+    : q.id === 'reporter' && (team().length || D.faculty.length) ? reporterBox(id, v, said)
     : q.type === 'Long text' ? `<textarea id="${id}" data-q="${esc(q.id)}" ${said}>${esc(v)}</textarea>`
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
@@ -812,6 +815,26 @@ main.addEventListener('submit', e => {
 addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave()) return; await leave(); const had = R; R = null; V.edit = V.info = null; store.set('open', null); if (had) await reload(); draw(); scrollTo(0, 0); }));
 addEventListener('beforeunload', e => { if (!demo && (dirty || (R && uploading()))) e.preventDefault(); });
 
+/* ---------- New versions ---------- */
+/* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
+const BUILD = '20261228185516';
+let checked = 0;
+async function newest(always) {
+  if (demo || (!always && Date.now() - checked < 60000)) return;
+  checked = Date.now();
+  let build;
+  try { build = /const BUILD = '(\d+)'/.exec(await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text())?.[1]; } catch { return; }
+  // The address holds the version already asked for, so the page never reloads twice for the same one.
+  if (!build || build <= BUILD || new URLSearchParams(location.search).get('v') === build) return;
+  const go = () => { location.replace(location.pathname + '?v=' + build + location.hash); return new Promise(() => {}); };
+  const typing = R?.canEdit || V.edit || V.info || $('budgetForm') || $('setupForm') || $('rnote');
+  if (!typing && !dirty && !uploading()) return go();
+  $('fresh').innerHTML = R?.canEdit ? '<span>The portal has been updated.</span><button>Save my draft and update</button>' : '<span>The portal has been updated. Save your changes here first.</span><button>Update now</button>'; $('fresh').hidden = false;
+  $('fresh').querySelector('button').onclick = e => busy(e.target, async () => { if (!canLeave()) return; await leave(); await go(); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) newest(); });
+setInterval(() => { if (!document.hidden) newest(); }, 180000);
+
 /* ---------- Sign in ---------- */
 function signOut(message) { token = null; D = R = null; U = []; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
 async function signInPage(message) {
@@ -843,6 +866,7 @@ async function start() {
   if (open) try { return await openReport(...open); } catch { store.set('open', null); }
   draw();
 }
+newest(true);
 if (demo) { $('demo').hidden = false; $('demo').innerHTML = `<span>Preview with your real project names and budgets. The people, reports and all figures in them are made-up examples. Nothing is saved or sent.</span>${demo.people.map(p => `<button class="link" data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}`; acts.signin({ dataset: { v: demo.people[0][0] } }); }
 else if (token && API_URL) start().catch(e => { if (token) { main.innerHTML = `<h1>The portal did not open</h1><p>${esc(e.message)}</p><p><button onclick="location.reload()">Try again</button></p>`; } });
 else signInPage();
