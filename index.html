@@ -155,7 +155,7 @@ function draw() {
   const list = pages(), here = list.some(p => p[0] === location.hash.slice(1)) ? location.hash.slice(1) : list[0][0];
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span>${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
-  main.innerHTML = R ? reportPage() : { board, mine: minePage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  main.innerHTML = R ? reportPage() : V.info ? infoPage() : { board, mine: minePage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
 }
 
 function board() {
@@ -177,6 +177,18 @@ function board() {
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
 }
 
+/* Entered once for each project, then used in every report. */
+const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'One person on each line.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
+  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly report.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress.']];
+const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
+function infoPage() {
+  const x = D.projects.find(p => p.id === V.info.id);
+  return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><h1 class="${x.name.length > 60 ? 'long' : ''}">${esc(x.name)}</h1>
+  <p class="mute">Project information. Enter it once, and every monthly and quarterly report will use it. You can change it here at any time. Reports already sent stay as they are.</p>
+  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
+}
+
 function minePage() {
   const mine = D.projects.filter(p => p.mine && p.active), todo = [], done = [];
   for (const x of mine) for (const type of ['Monthly', 'Quarterly']) for (const p of D.periods[type]) {
@@ -192,6 +204,7 @@ function minePage() {
   const of = (list, x) => list.filter(t => t.x === x);
   return `<h1>${ready ? `${ready} report${ready > 1 ? 's' : ''} to send` : 'You are up to date'}</h1><p class="mute">${mine.length} project${mine.length > 1 ? 's' : ''} assigned to you</p>
   ${mine.map(x => `<section aria-label="${esc(x.name)}"><h2>${esc(x.name)}</h2><p class="mute">${x.budget ? 'Approved budget ' + esc(lakh(x.budget)) : 'No budget entered'}</p>
+  ${infoLeft(x) ? `<p>Enter the project information once, and you will not need to type it in every report.</p><p><button data-act="info" data-id="${esc(x.id)}">${infoLeft(x) < INFO.length ? 'Complete' : 'Add'} project information</button></p>` : `<p><button class="link" data-act="info" data-id="${esc(x.id)}">View or change project information</button></p>`}
   <h3>To send</h3><div class="list">${of(todo, x).map(line).join('') || '<p>Nothing is waiting.</p>'}</div>
   <h3>Sent</h3><div class="list">${of(done, x).map(line).join('') || '<p>Reports you submit will appear here.</p>'}</div></section>`).join('')}`;
 }
@@ -208,7 +221,7 @@ function projectsPage() {
   <label class="full" for="pnew">Add officer emails<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full"><b>Officers for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
-  <div class="list">${D.projects.map(p => `<div class="item"><div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
+  <div class="list">${D.projects.map(p => `<div class="item"><div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small><button class="link" data-act="info" data-id="${esc(p.id)}">Project information${infoLeft(p) ? ' (not complete)' : ''}</button></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
 }
 
 function peoplePage() {
@@ -235,7 +248,7 @@ async function openReport(id, type, p) {
   store.set('open', JSON.stringify([id, type, p]));
   const kept = JSON.parse(store.get('unsaved') || 'null');
   const restore = kept && R.canEdit && kept.base === R.base && String(kept.open) === String([id, type, p]);
-  if (restore) R.answers = kept.answers;
+  if (restore) R.answers = { ...kept.answers, ...Object.fromEntries(R.fixed.map(f => [f, R.answers[f]])) };
   store.set('unsaved', null);
   if (R.canEdit) R.questions.filter(q => q.type === 'Table').forEach(settle);
   draw(); scrollTo(0, 0); main.focus({ preventScroll: true });
@@ -256,6 +269,7 @@ const star = q => q.required ? ' <span class="star" aria-hidden="true">*</span>'
 const lonely = q => q.label === q.section;   // the section heading already says it
 
 function field(q) {
+  if (R.fixed.includes(q.id)) return `<div class="q" id="f-${esc(q.id)}-q"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id])}</div><button class="link" data-act="info" data-id="${esc(R.projectId)}" aria-label="Change ${esc(q.label)}">Change</button></div>`;
   const v = R.answers[q.id] ?? '', id = 'f-' + esc(q.id), err = R.errors[q.id], said = (err ? `aria-invalid="true" aria-describedby="${id}-e"` : '') + (q.required ? ' aria-required="true"' : '');
   const number = q.type === 'Number' || q.type === 'Percent';
   const box = q.type === 'Table' ? table(q, true)
@@ -384,6 +398,13 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  info: async b => {
+    if (!canLeave()) return;
+    const report = R ? [R.projectId, R.type, R.period.id] : null;
+    await leave(); if (R) await reload();
+    R = null; V.info = { id: b.dataset.id, report }; store.set('open', null); draw(); scrollTo(0, 0);
+  },
+  infoBack: async () => { const r = V.info.report; V.info = null; if (r) return openReport(...r); draw(); scrollTo(0, 0); },
   type: b => { V.type = b.dataset.v; V.period = null; draw(); },
   period: b => { V.period = b.dataset.v; draw(); },
   edit: b => { V.edit = b.dataset.v; draw(); scrollTo(0, 0); main.querySelector('form input:not([readonly])')?.focus(); },
@@ -424,7 +445,7 @@ const acts = {
     R = null; store.set('open', null); await reload(); draw(); scrollTo(0, 0);
     toast(b.dataset.v === 'Accepted' ? 'Report accepted.' : r.sent ? 'Report returned and the officers emailed.' : 'Report returned, but no email could be sent.');
   },
-  signin: async b => { try { history.replaceState(null, '', '#'); } catch {} R = null; U = []; V.edit = null; token = (await api('signIn', { credential: b.dataset.v })).token; await start(); },
+  signin: async b => { try { history.replaceState(null, '', '#'); } catch {} R = null; U = []; V.edit = V.info = null; token = (await api('signIn', { credential: b.dataset.v })).token; await start(); },
 };
 const rowsOf = q => { if (!R.answers[q.id]?.length) R.answers[q.id] = [q.columns.map(() => '')]; return R.answers[q.id]; };
 const redraw = q => { $('f-' + q.id + '-q').outerHTML = field(q); };
@@ -449,10 +470,14 @@ main.addEventListener('submit', e => {
     if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: o.newEmails });
     if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new' });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
+    if (e.target.id === 'infoForm') {
+      await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
+      await acts.infoBack(); return toast('Saved. Every new report will use this.');
+    }
     V.edit = null; await reload(); draw(); toast('Saved.');
   });
 });
-addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave()) return; await leave(); const had = R; R = null; V.edit = null; store.set('open', null); if (had) await reload(); draw(); scrollTo(0, 0); }));
+addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave()) return; await leave(); const had = R; R = null; V.edit = V.info = null; store.set('open', null); if (had) await reload(); draw(); scrollTo(0, 0); }));
 addEventListener('beforeunload', e => { if (!demo && (dirty || (R && uploading()))) e.preventDefault(); });
 
 /* ---------- Sign in ---------- */
