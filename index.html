@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Project reporting portal</title>
-<meta name="claude:search" content="A reporting portal for project directors and the officer who collects their reports. Directors fill in monthly and quarterly forms and add photos and videos. Officers see who has submitted on a status board, review reports, and manage people and projects. White and black timetable look with red for anything overdue.">
+<meta name="claude:search" content="A reporting portal for Project Division and the officers of its projects. Officers fill in monthly and quarterly forms for their assigned projects and add photos and videos. Project Division sees who has submitted on a status board, review reports, and manage people and projects. White and black timetable look with red for anything overdue.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=Noto+Sans+Bengali:wght@400..800&display=swap">
 <style>
@@ -143,11 +143,11 @@ const seg = () => `<div class="seg" role="group" aria-label="Report type">${['Mo
 const lakh = v => (+v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lakh taka';
 
 /* ---------- Pages ---------- */
-const officer = () => D.me.role === 'Officer';
+const division = () => D.me.role === 'Project Division';
 function pages() {
   const mine = D.projects.some(p => p.mine);
-  return [...(officer() ? [['board', 'Reports']] : []), ...(mine || !officer() ? [['mine', 'My reports']] : []),
-    ...(officer() ? [['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']] : [])];
+  return [...(division() ? [['board', 'All reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []),
+    ...(division() ? [['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']] : [])];
 }
 function draw() {
   $('brand').textContent = D ? D.name : $('brand').textContent;
@@ -166,12 +166,12 @@ function board() {
   const now = need(p), waiting = now.filter(x => !received(reportOf(x, V.type, p)));
   const order = { late: 0, Returned: 1, Submitted: 2, '': 3, Accepted: 4 };
   const rows = now.map(x => ({ x, s: status(x, V.type, p), r: reportOf(x, V.type, p) })).sort((a, b) => order[a.s.cls] - order[b.s.cls] || a.x.name.localeCompare(b.x.name));
-  if (!D.projects.length) return `<h1>Add your projects to begin</h1><p>Add each project with the Google emails of everyone on its team.</p><div class="row"><a class="btn" href="#projects">Add projects</a></div>`;
+  if (!D.projects.length) return `<h1>Add your projects to begin</h1><p>Add each project with the Google emails of its officers.</p><div class="row"><a class="btn" href="#projects">Add projects</a></div>`;
   return `<div class="top"><div><h1>${esc(p.label)}</h1><p class="mute" style="margin:0">Due ${day(p.due)}</p></div>${seg()}</div>
   <div class="hero"><div><div class="big">${got(p).length}<small> of ${now.length}</small></div><p style="margin:14px 0 0">reports received</p></div>
   <div class="months" role="group" aria-label="Choose a period">${[...show].reverse().map(q => { const n = need(q).length, g = got(q).length; return `<button data-act="period" data-v="${q.id}" aria-pressed="${q.id === p.id}"><i><span style="height:${n ? g / n * 100 : 0}%"></span></i>${short(q)}<span>${n ? g + '/' + n : 'None due'}</span></button>`; }).join('')}</div></div>
   ${waiting.length && D.today > p.end ? `<p><button class="alt" data-act="remind" data-p="${p.id}">Email a reminder for ${waiting.length} missing report${waiting.length > 1 ? 's' : ''}</button></p>` : ''}
-  <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No team emails yet'}</small></div>
+  <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div>
     <div>${tag(s)}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
     ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
@@ -186,37 +186,40 @@ function minePage() {
   }
   todo.sort((a, b) => a.p.due.localeCompare(b.p.due)); done.sort((a, b) => b.r.submittedAt.localeCompare(a.r.submittedAt));
   const ready = todo.filter(t => D.today > t.p.end || t.r?.status === 'Returned').length;
-  const line = t => `<div class="item"><div><h3>${esc(t.x.name)}</h3><small>${t.type} report, ${esc(t.p.label)}</small></div><div>${tag(t.s)}<small>${received(t.r) ? 'Sent ' + day(t.r.submittedAt) : 'Due ' + day(t.p.due)}</small></div>
+  const line = t => `<div class="item"><div><h3>${esc(t.p.label)}</h3><small>${t.type} report</small></div><div>${tag(t.s)}<small>${received(t.r) ? 'Sent ' + day(t.r.submittedAt) : 'Due ' + day(t.p.due)}</small></div>
     <button class="${received(t.r) || D.today <= t.p.end ? 'alt' : ''}" data-act="open" data-id="${t.x.id}" data-t="${t.type}" data-p="${t.p.id}">${received(t.r) ? 'View' : t.r ? 'Continue' : 'Start'}</button></div>`;
-  if (!mine.length) return `<h1>No project assigned yet</h1><p>You are signed in as ${esc(D.me.email)}. Ask the Project Division officer to assign your project to this email.</p>`;
-  return `<h1>${ready ? `${ready} report${ready > 1 ? 's' : ''} to send` : 'You are up to date'}</h1><p class="mute">${mine.map(m => esc(m.name)).join(', ')}</p>
-  <h2>To send</h2>${todo.map(line).join('') || '<p>Nothing is waiting.</p>'}<h2>Sent</h2>${done.map(line).join('') || '<p>Reports you submit will appear here.</p>'}`;
+  if (!mine.length) return `<h1>No project assigned yet</h1><p>You are signed in as ${esc(D.me.email)}. Ask Project Division to assign your project to this email.</p>`;
+  const of = (list, x) => list.filter(t => t.x === x);
+  return `<h1>${ready ? `${ready} report${ready > 1 ? 's' : ''} to send` : 'You are up to date'}</h1><p class="mute">${mine.length} project${mine.length > 1 ? 's' : ''} assigned to you</p>
+  ${mine.map(x => `<section aria-label="${esc(x.name)}"><h2>${esc(x.name)}</h2><p class="mute">${x.budget ? 'Approved budget ' + esc(lakh(x.budget)) : 'No budget entered'}</p>
+  <h3>To send</h3><div class="list">${of(todo, x).map(line).join('') || '<p>Nothing is waiting.</p>'}</div>
+  <h3>Sent</h3><div class="list">${of(done, x).map(line).join('') || '<p>Reports you submit will appear here.</p>'}</div></section>`).join('')}`;
 }
 
 const inTeam = (project, person) => project.directors.some(d => d.toLowerCase() === person.email.toLowerCase());
 function projectsPage() {
   const live = D.projects.filter(p => p.active), bare = live.filter(p => !p.directors.length).length;
   const e = V.edit === 'new' ? { id: '', name: '', from: D.periods.Monthly[0].id, budget: '', directors: [], active: true } : D.projects.find(p => p.id === V.edit);
-  return `<div class="top"><div><h1>Projects</h1><p class="mute" style="margin:0">${live.length} active, ${lakh(total(live.map(p => p.budget)) || 0)} approved in total.${bare ? ` <span class="red">${bare} still need${bare === 1 ? 's' : ''} team emails.</span>` : ''}</p></div>${e ? '' : '<button data-act="edit" data-v="new">Add a project</button>'}</div>
+  return `<div class="top"><div><h1>Projects</h1><p class="mute" style="margin:0">${live.length} active, ${lakh(total(live.map(p => p.budget)) || 0)} approved in total.${bare ? ` <span class="red">${bare} still need${bare === 1 ? 's' : ''} officer emails.</span>` : ''}</p></div>${e ? '' : '<button data-act="edit" data-v="new">Add a project</button>'}</div>
   ${e ? `<form class="box" id="projectForm"><label class="full" for="pname">Project name<input id="pname" name="name" required maxlength="200" value="${esc(e.name)}"></label>
   <label for="pfrom">First month to report<input id="pfrom" name="from" type="month" required pattern="\\d{4}-\\d{2}" placeholder="2027-01" value="${esc(e.from)}"></label>
   <label for="pbudget">Approved budget (lakh taka)<input id="pbudget" name="budget" inputmode="decimal" value="${esc(e.budget)}"></label>
   <label for="pactive">Status<select id="pactive" name="active"><option value="1">Active</option><option value="0" ${e.active ? '' : 'selected'}>Closed, no more reports</option></select></label>
-  <label class="full" for="pnew">Add team emails<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
-  <div class="full"><b>Team for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
+  <label class="full" for="pnew">Add officer emails<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
+  <div class="full"><b>Officers for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
-  <div class="list">${D.projects.map(p => `<div class="item"><div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No team emails yet'}</small></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
+  <div class="list">${D.projects.map(p => `<div class="item"><div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
 }
 
 function peoplePage() {
-  const e = V.edit === 'new' ? { email: '', name: '', role: 'Director', access: true } : D.people.find(p => p.email === V.edit);
+  const e = V.edit === 'new' ? { email: '', name: '', role: 'Officer', access: true } : D.people.find(p => p.email === V.edit);
   return `<div class="top"><div><h1>People</h1><p class="mute" style="margin:0">Only these Google emails can sign in.</p></div>${e ? '' : '<button data-act="edit" data-v="new">Approve an email</button>'}</div>
   ${e ? `<form class="box" id="personForm"><label for="uemail">Google email<input id="uemail" name="email" type="email" required value="${esc(e.email)}" ${e.email ? 'readonly' : ''}></label>
   <label for="uname">Name<input id="uname" name="name" value="${esc(e.name)}"></label>
-  <label for="urole">Role<select id="urole" name="role"><option value="Director">Project team</option><option ${e.role === 'Officer' ? 'selected' : ''}>Officer</option></select></label>
+  <label for="urole">Role<select id="urole" name="role"><option value="Officer">Officer (assigned projects only)</option><option value="Project Division" ${e.role === 'Project Division' ? 'selected' : ''}>Project Division (all projects)</option></select></label>
   <label for="uaccess">Access<select id="uaccess" name="access"><option value="1">Can sign in</option><option value="0" ${e.access ? '' : 'selected'}>Blocked</option></select></label>
   <div class="full row"><button>Save person</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
-  <div class="list">${D.people.map(p => `<div class="item"><div><h3>${esc(p.name || p.email)}</h3><small>${esc(p.email)}</small></div><div>${p.access ? (p.role === 'Officer' ? 'Officer' : 'Project team') : '<span class="red">Blocked</span>'}<small>${D.projects.filter(x => inTeam(x, p)).map(x => esc(x.name)).join(', ')}</small></div><button class="alt" data-act="edit" data-v="${esc(p.email)}">Edit</button></div>`).join('')}</div>`;
+  <div class="list">${D.people.map(p => `<div class="item"><div><h3>${esc(p.name || p.email)}</h3><small>${esc(p.email)}</small></div><div>${p.access ? esc(p.role) : '<span class="red">Blocked</span>'}<small>${D.projects.filter(x => inTeam(x, p)).map(x => esc(x.name)).join(', ')}</small></div><button class="alt" data-act="edit" data-v="${esc(p.email)}">Edit</button></div>`).join('')}</div>`;
 }
 
 function setupPage() {
@@ -304,19 +307,19 @@ function drawFiles() { if (R && $('files')) $('files').innerHTML = filesHtml(); 
 
 function reportPage() {
   const st = R.report?.status, sections = [...new Set(R.questions.map(q => q.section))];
-  const review = officer() && st === 'Submitted', reopen = officer() && st === 'Accepted';
+  const review = division() && st === 'Submitted', reopen = division() && st === 'Accepted';
   return `<p><button class="link" data-act="back">Back to reports</button></p>
   <h1 class="${R.projectName.length > 60 ? 'long' : ''}">${esc(R.projectName)}</h1><p class="mute">${R.type} report, ${esc(R.period.label)}. Due ${day(R.period.due)}.</p>
   ${st && st !== 'Draft' ? `<p>${tag({ cls: st, text: st })} ${R.report.submittedAt ? `Sent ${day(R.report.submittedAt)} by ${esc(R.report.submittedBy)}` : ''}</p>` : ''}
-  ${R.report?.note ? `<div class="note"><b>Note from the officer</b>\n${esc(R.report.note)}</div>` : ''}
-  ${officer() && (st === 'Submitted' || st === 'Accepted') ? `<p>${R.documentUrl ? `<a href="${esc(R.documentUrl)}" target="_blank" rel="noopener">Open the Google Doc copy</a>` : '<button class="alt" data-act="makeDoc">Create the Google Doc copy</button>'}</p>` : ''}
+  ${R.report?.note ? `<div class="note"><b>Note from Project Division</b>\n${esc(R.report.note)}</div>` : ''}
+  ${division() && (st === 'Submitted' || st === 'Accepted') ? `<p>${R.documentUrl ? `<a href="${esc(R.documentUrl)}" target="_blank" rel="noopener">Open the Google Doc copy</a>` : '<button class="alt" data-act="makeDoc">Create the Google Doc copy</button>'}</p>` : ''}
   ${R.canEdit ? `<p class="mute">${R.carried ? 'Details that rarely change, and the plan from your last report, are filled in for you. Please check them. ' : ''}Questions marked <span class="star">*</span> must be answered. You can type numbers in Bangla or English.</p>` : ''}
   ${sections.map(s => `<section><h2>${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}</h2>${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
   <h2>Photos, videos and documents</h2>
   ${R.canEdit ? `<p class="mute">Up to ${D.maxFileMb} MB each. Keep this page open until uploads finish.</p><p><label class="btn" for="pick">Add files</label><input id="pick" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></p>` : ''}
   <div class="files" id="files">${filesHtml()}</div>
   ${R.canEdit ? `<div class="bar"><span id="saved">${R.base ? 'Draft saved' : 'Saves as you type'}</span><button class="alt" data-act="save">Save draft</button><button data-act="submit">Submit report</button></div>` : ''}
-  ${review || reopen ? `<h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the project team ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div>` : ''}`;
+  ${review || reopen ? `<h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the officers ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div>` : ''}`;
 }
 
 const say = t => { if ($('saved')) $('saved').textContent = t; };
@@ -408,7 +411,7 @@ const acts = {
   review: async b => {
     const r = await api('review', { key: R.key, decision: b.dataset.v, note: $('rnote').value });
     R = null; store.set('open', null); await reload(); draw(); scrollTo(0, 0);
-    toast(b.dataset.v === 'Accepted' ? 'Report accepted.' : r.sent ? 'Report returned and the team emailed.' : 'Report returned, but no email could be sent.');
+    toast(b.dataset.v === 'Accepted' ? 'Report accepted.' : r.sent ? 'Report returned and the officers emailed.' : 'Report returned, but no email could be sent.');
   },
   signin: async b => { try { history.replaceState(null, '', '#'); } catch {} R = null; U = []; V.edit = null; token = (await api('signIn', { credential: b.dataset.v })).token; await start(); },
 };
@@ -470,7 +473,7 @@ async function start() {
   if (open) try { return await openReport(...open); } catch { store.set('open', null); }
   draw();
 }
-if (demo) { $('demo').hidden = false; $('demo').innerHTML = `<span>Preview with your real project names and budgets. The team members, reports and all figures in them are made-up examples. Nothing is saved or sent.</span>${demo.people.map(p => `<button class="link" data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}`; acts.signin({ dataset: { v: demo.people[0][0] } }); }
+if (demo) { $('demo').hidden = false; $('demo').innerHTML = `<span>Preview with your real project names and budgets. The people, reports and all figures in them are made-up examples. Nothing is saved or sent.</span>${demo.people.map(p => `<button class="link" data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}`; acts.signin({ dataset: { v: demo.people[0][0] } }); }
 else if (token && API_URL) start().catch(e => { if (token) { main.innerHTML = `<h1>The portal did not open</h1><p>${esc(e.message)}</p><p><button onclick="location.reload()">Try again</button></p>`; } });
 else signInPage();
 }
