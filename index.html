@@ -82,6 +82,7 @@ form.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230p
 #fresh{position:sticky;top:0;z-index:6;background:#ffc02e;color:#13261d;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;font-weight:600;--fill:#0a5a43;--onfill:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;width:fit-content;max-width:560px;background:#ffc02e;color:#13261d;font-weight:600;border-radius:12px;padding:12px 20px;z-index:5;box-shadow:0 6px 24px #0006}
 /* First page */
+#notice{flex-basis:100%;max-width:none;margin:0;color:var(--ink)}.welcome .hello .notice{font-size:16px;margin:16px 0 8px;padding:10px 16px;border-radius:12px;background:var(--soft);width:fit-content;max-width:min(100%,68ch)}
 body.welcome main{padding:0;position:relative;display:flex;flex-direction:column}
 .welcome .hello{padding:clamp(28px,5vw,60px) max(16px,calc((100vw - 1180px)/2)) 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
 .welcome .crest{width:clamp(110px,15vw,190px);height:clamp(110px,15vw,190px)}.welcome .hello p{font-size:19px}.welcome .who{font-size:clamp(20px,2.3vw,27px);font-weight:700;color:#ffc02e;line-height:1.25;margin-bottom:10px}
@@ -98,7 +99,7 @@ body.welcome main{padding:0;position:relative;display:flex;flex-direction:column
 <div id="demo" hidden></div>
 <header><div class="brand"><img src="logo.png" alt="BARD logo" width="58" height="58"><span><strong>Project Division, BARD</strong><span id="brand">Project reporting portal</span></span></div><nav id="nav" aria-label="Pages"></nav><div id="who"></div></header>
 <main id="main" tabindex="-1"><p>Loading…</p></main>
-<footer><span><b>Project Division</b>, Bangladesh Academy for Rural Development (BARD)</span><span>Kotbari, Cumilla, Bangladesh</span></footer>
+<footer><span><b>Project Division</b>, Bangladesh Academy for Rural Development (BARD)</span><span>Kotbari, Cumilla, Bangladesh</span><p id="notice">This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.</p></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 /* Paste your Apps Script web app address between the quotes. It ends in /exec */
@@ -817,7 +818,7 @@ addEventListener('beforeunload', e => { if (!demo && (dirty || (R && uploading()
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261228185516';
+const BUILD = '20261228185828';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
@@ -840,7 +841,7 @@ function signOut(message) { token = null; D = R = null; U = []; dirty = false; c
 async function signInPage(message) {
   $('nav').innerHTML = $('who').innerHTML = '';
   document.body.classList.add('welcome');
-  main.innerHTML = `<div class="hello"><img class="crest" src="logo.png" alt="Bangladesh Academy for Rural Development, Cumilla"><div><p class="who">Project Division, Bangladesh Academy for Rural Development (BARD)</p><h1>Send your project reports in one place</h1><p>Sign in with the Google email the Project Division has approved for you.</p><p class="red" id="msg">${esc(message)}</p><div id="google" style="min-height:44px">Loading sign-in…</div></div></div>${panorama()}`;
+  main.innerHTML = `<div class="hello"><img class="crest" src="logo.png" alt="Bangladesh Academy for Rural Development, Cumilla"><div><p class="who">Project Division, Bangladesh Academy for Rural Development (BARD)</p><h1>Send your project reports in one place</h1><p>Sign in with the Google email the Project Division has approved for you.</p><p class="red" id="msg">${esc(message)}</p><div id="google" style="min-height:44px">Loading sign-in…</div><p class="notice">${$('notice').textContent}</p></div></div>${panorama()}`;
   if (demo) { $('google').innerHTML = `<div class="row">${demo.people.map(p => `<button data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}</div>`; return; }
   if (!API_URL) { $('google').innerHTML = '<p>This website is not connected yet. Add the Apps Script address near the top of index.html.</p>'; return; }
   try {
