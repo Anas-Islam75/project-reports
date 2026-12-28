@@ -68,7 +68,7 @@ section>.banner{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,
 .sec{display:flex;gap:14px;align-items:center}.sec svg{width:46px;height:46px;flex:none}
 table{border-collapse:collapse;width:100%}th{text-align:left;font-size:15px;padding:7px}td{padding:4px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td.x{width:84px}td.n{width:48px;color:var(--mute)}
 thead th{vertical-align:bottom;line-height:1.3;border:1px solid #c3dbca;background:#e2f1e5}td input,td textarea,td select{padding:9px 8px}td textarea{min-height:46px;height:46px;field-sizing:content;height:auto}
-tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width:84px}tr:has(input,textarea) :is(td.n,td.sum){padding-top:14px}td.sum{font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--fill);background:#f5faf4}td.num input{text-align:right}.wide .scroll{overflow-x:auto}.star{color:var(--red)}
+tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width:84px}tr:has(input,textarea) :is(td.n,td.sum){padding-top:14px}td.sum{font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--fill);background:#f5faf4}td.num input{text-align:right}.wide .scroll{overflow-x:auto}.star{color:var(--red)}td.comp select{min-height:36px;padding:4px 6px;margin-top:4px;font-size:14px;border-color:transparent;background:var(--soft);color:var(--mute)}
 .note{background:#ffe9c7;color:#4a2700;border-radius:16px;padding:16px 20px;margin:0 0 24px;max-width:760px;white-space:pre-wrap}
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .file{background:var(--soft);padding:16px;border-radius:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:#0a5a43}
@@ -273,7 +273,7 @@ function board() {
 
 /* Entered once for each project, then used in every report. */
 const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'Choose one or more people.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
-  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress.']];
+  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress. You can change or add components at any time, here or in a report.']];
 const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
 /* Chooses people from the Faculty tab of the Sheet. The hidden box holds the answer, one person on each line. */
 const people = v => { const l = String(v || '').split('\n').map(s => s.trim()).filter(Boolean); return l.length ? l : ['']; };
@@ -552,6 +552,12 @@ function field(q) {
 }
 const hasSum = c => c.kind === 'sum' || c.kind === 'running';
 const columnSum = (c, rows, j) => total(rows.map((r, i) => plain(r[j]) === '' && c.kind === 'running' && R.canEdit ? sinceJuly(rows, i) : r[j])) || '0';
+/* The project's own components, with any new ones typed in this report. They are suggestions: another name can always be typed. */
+function componentOptions() {
+  const typed = R.questions.flatMap(q => { const j = q.columns.findIndex(c => c.component); return j < 0 ? [] : (R.answers[q.id] || []).map(r => tidy(r[j])); });
+  const names = [...new Map([...(D.projects.find(p => p.id === R.projectId)?.information.Components || '').split('\n').map(tidy), ...typed].filter(Boolean).map(n => [n.normalize('NFC').toLowerCase(), n])).values()];
+  return `<option value="">Choose from the list</option>${names.map(n => `<option>${esc(n)}</option>`).join('')}`;
+}
 function table(q, edit) {
   const cols = q.columns, id = 'f-' + esc(q.id), given = R.answers[q.id], rows = given?.length ? given : [cols.map(() => '')];
   const name = c => (c.group ? c.group + ', ' : '') + c.label, two = cols.some(c => c.group), serial = !q.oneRow;
@@ -570,6 +576,7 @@ function table(q, edit) {
     if (c.kind === 'total') { const sum = rowTotal(q, r, j), auto = allKnown(q, r, j); return `<td class="num" ${l}><input inputmode="decimal" ${at} id="${id}-t${i}-${j}" value="${esc(auto ? sum : r[j])}" placeholder="${esc(sum)}" ${auto ? 'readonly' : ''}></td>`; }
     if (isNum(c)) return `<td class="num" ${l}><input inputmode="decimal" ${at} value="${esc(r[j])}"></td>`;
     if (c.suggest?.length) return `<td ${l}><input list="${id}-l${j}" ${at} value="${esc(r[j])}"></td>`;
+    if (c.component) return `<td ${l} class="comp"><textarea rows="1" ${at} placeholder="Choose or type">${esc(r[j])}</textarea><select data-comp aria-label="Choose a component for row ${i + 1}">${componentOptions()}</select></td>`;
     return `<td ${l}><textarea rows="1" ${at}>${esc(r[j])}</textarea></td>`;
   };
   const sums = cols.some(hasSum), kinds = eventTotals(q, rows);
@@ -759,6 +766,10 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('[data-comp]') && t.value) {
+    const box = t.previousElementSibling; box.value = t.value; box.dispatchEvent(new Event('input', { bubbles: true })); t.value = '';
+  }
+  if (t.closest('.comp')) document.querySelectorAll('[data-comp]').forEach(s => { s.innerHTML = componentOptions(); });
   if (t.matches('.person select')) {
     const box = t.closest('.picker');
     if (t.value === 'other') { t.outerHTML = '<input aria-label="Project director" placeholder="Name, designation, office">'; box.querySelector('.person input:placeholder-shown').focus(); }
