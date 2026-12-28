@@ -237,6 +237,7 @@ async function openReport(id, type, p) {
   const restore = kept && R.canEdit && kept.base === R.base && String(kept.open) === String([id, type, p]);
   if (restore) R.answers = kept.answers;
   store.set('unsaved', null);
+  if (R.canEdit) R.questions.filter(q => q.type === 'Table').forEach(settle);
   draw(); scrollTo(0, 0); main.focus({ preventScroll: true });
   if (restore) changed();
 }
@@ -247,6 +248,9 @@ const plain = v => String(v ?? '').replace(/[০-৯]/g, d => '০১২৩৪�
 const total = list => { const n = list.map(plain).filter(v => v !== '' && isFinite(v)); return n.length ? String(Math.round(n.reduce((a, v) => a + +v, 0) * 1e6) / 1e6) : ''; };
 const isNum = c => c.kind === 'number' || c.kind === 'sum';
 function rowTotal(q, row, j) { const list = []; for (let i = j - 1; i >= 0 && isNum(q.columns[i]) && q.columns[i].group === q.columns[j].group; i--) list.push(row[i]); return total(list); }
+/* A "total" column adds up the numbers beside it, or can be typed when they are not all known. */
+const allKnown = (q, row, j) => { for (let i = j - 1; i >= 0 && isNum(q.columns[i]) && q.columns[i].group === q.columns[j].group; i--) if (!plain(row[i])) return false; return true; };
+const settle = q => q.columns.forEach((c, j) => { if (c.kind === 'total') (R.answers[q.id] || []).forEach(r => { if (allKnown(q, r, j)) r[j] = ''; }); });
 const shown = q => !q.showIf || R.answers[q.showIf.id] === q.showIf.value;
 const star = q => q.required ? ' <span class="star" aria-hidden="true">*</span>' : '';
 const lonely = q => q.label === q.section;   // the section heading already says it
@@ -273,6 +277,7 @@ function table(q, edit) {
     const at = `aria-label="${esc(name(c))}, row ${i + 1}" data-q="${esc(q.id)}" data-r="${i}" data-c="${j}"`, l = `data-l="${esc(name(c))}"`;
     if (c.kind === 'rowtotal') return `<td class="sum" ${l} id="${id}-t${i}-${j}">${esc(rowTotal(q, r, j)) || '–'}</td>`;
     if (!edit) return `<td ${l}>${esc(r[j])}</td>`;
+    if (c.kind === 'total') { const sum = rowTotal(q, r, j), auto = allKnown(q, r, j); return `<td class="num" ${l}><input inputmode="decimal" ${at} id="${id}-t${i}-${j}" value="${esc(auto ? sum : r[j])}" placeholder="${esc(sum)}" ${auto ? 'readonly' : ''}></td>`; }
     if (isNum(c)) return `<td class="num" ${l}><input inputmode="decimal" ${at} value="${esc(r[j])}"></td>`;
     if (c.suggest?.length) return `<td ${l}><input list="${id}-l${j}" ${at} value="${esc(r[j])}"></td>`;
     return `<td ${l}><textarea rows="1" ${at}>${esc(r[j])}</textarea></td>`;
@@ -289,6 +294,12 @@ function retotal(q) {
   q.columns.forEach((c, j) => {
     if (c.kind === 'sum') set('-s' + j, total(rows.map(r => r[j])) || '0');
     if (c.kind === 'rowtotal') rows.forEach((r, i) => set(`-t${i}-${j}`, rowTotal(q, r, j) || '–'));
+    if (c.kind === 'total') rows.forEach((r, i) => {
+      const el = $(`f-${q.id}-t${i}-${j}`); if (!el) return;
+      const sum = rowTotal(q, r, j), auto = allKnown(q, r, j);
+      if (auto) r[j] = '';
+      el.readOnly = auto; el.placeholder = sum; if (el !== document.activeElement) el.value = auto ? sum : r[j] || '';
+    });
   });
 }
 function answer(q) {
