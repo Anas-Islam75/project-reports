@@ -61,7 +61,7 @@ tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width
 .file{background:var(--soft);padding:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:var(--red)}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:4px solid var(--ink);padding:12px 0;margin-top:32px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar span{margin-right:auto;color:var(--mute)}
 form.box{background:var(--soft);padding:20px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:end}form.box label{font-weight:600}form.box .full{grid-column:1/-1}
-.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.money{text-align:right;max-width:180px}
+.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.person{display:flex;gap:10px;align-items:center;margin-bottom:8px}.money{text-align:right;max-width:180px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 16px;font-weight:400}.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;width:fit-content;max-width:560px;background:var(--fill);color:var(--onfill);padding:12px 18px;z-index:5}
 @media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
@@ -183,14 +183,28 @@ function board() {
 }
 
 /* Entered once for each project, then used in every report. */
-const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'One person on each line.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
+const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'Choose one or more people.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
   ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly report.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress.']];
 const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
+/* Chooses people from the Faculty tab of the Sheet. The hidden box holds the answer, one person on each line. */
+const people = v => { const l = String(v || '').split('\n').map(s => s.trim()).filter(Boolean); return l.length ? l : ['']; };
+function picker(attrs, value) {
+  return `<div class="picker"><div>${people(value).map(personRow).join('')}</div><button type="button" class="link" data-act="personAdd">Add another director</button><textarea hidden ${attrs}>${esc(value)}</textarea></div>`;
+}
+function personRow(v) {
+  const groups = [...new Set(D.faculty.map(f => f.group))], option = t => `<option ${t === v ? 'selected' : ''}>${esc(t)}</option>`;
+  return `<div class="person"><select aria-label="Project director"><option value="">Choose a name…</option>${v && !D.faculty.some(f => f.text === v) ? option(v) : ''}${groups.map(g => `<optgroup label="${esc(g || 'Other')}">${D.faculty.filter(f => f.group === g).map(f => option(f.text)).join('')}</optgroup>`).join('')}<option value="other">Someone not in this list…</option></select><button type="button" class="link" data-act="personRemove">Remove</button></div>`;
+}
+function picked(box) {
+  const area = box.querySelector('textarea');
+  area.value = [...new Set([...box.querySelectorAll('select,input')].map(e => e.value.trim()).filter(v => v && v !== 'other'))].join('\n');
+  area.dispatchEvent(new Event('input', { bubbles: true }));
+}
 function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><h1 class="${x.name.length > 60 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every monthly and quarterly report will use it. You can change it here at any time. Reports already sent stay as they are.</p>
-  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
 
@@ -337,7 +351,7 @@ function peoplePage() {
 }
 
 function setupPage() {
-  return `<h1>Portal setup</h1><p>To change the report questions, edit the Questions tab in <a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">your Google Sheet</a>. The forms update the next time someone opens a report.</p>
+  return `<h1>Portal setup</h1><p>To change the report questions, edit the Questions tab in <a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">your Google Sheet</a>. The forms update the next time someone opens a report. The names in the project director drop-down are in the Faculty tab. You can add, change or delete them there.</p>
   <form class="box" id="setupForm">${D.settings.map((s, i) => `<label for="s${i}">${esc(s.name)}<input id="s${i}" name="${esc(s.name)}" value="${esc(s.value)}"><span class="opt" style="font-size:14px">${esc(s.help)}</span></label>`).join('')}<div class="full"><button>Save setup</button></div></form>`;
 }
 
@@ -375,6 +389,7 @@ function field(q) {
   const v = R.answers[q.id] ?? '', id = 'f-' + esc(q.id), err = R.errors[q.id], said = (err ? `aria-invalid="true" aria-describedby="${id}-e"` : '') + (q.required ? ' aria-required="true"' : '');
   const number = q.type === 'Number' || q.type === 'Percent';
   const box = q.type === 'Table' ? table(q, true)
+    : q.info === 'Director names' ? picker(`id="${id}" data-q="${esc(q.id)}"`, v)
     : q.type === 'Long text' ? `<textarea id="${id}" data-q="${esc(q.id)}" ${said}>${esc(v)}</textarea>`
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
@@ -500,6 +515,8 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  personAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', personRow('')); list.lastElementChild.querySelector('select').focus(); },
+  personRemove: b => { const box = b.closest('.picker'), list = box.firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = personRow(''); picked(box); list.querySelector('select,input').focus(); },
   budgetList: () => {
     const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
     const rows = [['ID', 'Project', 'Approved budget (lakh taka)'], ...D.projects.filter(p => p.active).map(p => [p.id, p.name, p.budget])];
@@ -559,8 +576,11 @@ const rowsOf = q => { if (!R.answers[q.id]?.length) R.answers[q.id] = [q.columns
 const redraw = q => { $('f-' + q.id + '-q').outerHTML = field(q); };
 function canLeave() { if (R && uploading()) { toast('Files are still uploading. Please wait until they finish.'); return false; } return true; }
 
+// The address does not change when the page's own menu item is clicked from inside a report, so say so.
+document.addEventListener('click', e => { const a = e.target.closest('nav a'); if (a && a.hash === location.hash) dispatchEvent(new Event('hashchange')); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) busy(b, () => acts[b.dataset.act](b)); });
 main.addEventListener('input', e => {
+  if (e.target.matches('.person input')) return picked(e.target.closest('.picker'));
   const t = e.target, id = t.dataset.q; if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
   if (t.dataset.r) { const q = R.questions.find(x => x.id === id); rowsOf(q)[t.dataset.r][t.dataset.c] = t.value; retotal(q); }
   else { R.answers[id] = t.value; R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
@@ -569,6 +589,11 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('.person select')) {
+    const box = t.closest('.picker');
+    if (t.value === 'other') { t.outerHTML = '<input aria-label="Project director" placeholder="Name, designation, office">'; box.querySelector('.person input:placeholder-shown').focus(); }
+    picked(box);
+  }
   if (t.id === 'budgetFile') { const file = t.files[0]; t.value = ''; if (file) busy(t, () => uploadBudgets(file)); }
   if (t.id === 'pick') { for (const file of t.files) U.push({ uid: 'u' + Math.random().toString(36).slice(2), file, done: 0, at: at() }); t.value = ''; drawFiles(); pump(); }
   if (t.dataset.cap) { const f = R.files.find(x => x.id === t.dataset.cap); f.caption = t.value; busy(null, () => api('setCaption', { ...at(), fileId: f.id, caption: t.value })); }
