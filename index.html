@@ -61,7 +61,8 @@ tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width
 .file{background:var(--soft);padding:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:var(--red)}
 .bar{position:sticky;bottom:0;background:var(--bg);border-top:4px solid var(--ink);padding:12px 0;margin-top:32px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar span{margin-right:auto;color:var(--mute)}
 form.box{background:var(--soft);padding:20px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:end}form.box label{font-weight:600}form.box .full{grid-column:1/-1}
-.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.person{display:flex;gap:10px;align-items:center;margin-bottom:8px}.money{text-align:right;max-width:180px}
+.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.hint{border-left:4px solid var(--mute);background:var(--soft);padding:10px 14px;margin:0 0 10px;font-size:15px}.hint ul{margin:6px 0 10px;padding-left:20px}.hint p{margin:0 0 8px}.hint summary{cursor:pointer;font-weight:600}
+.person{display:flex;gap:10px;align-items:center;margin-bottom:8px}.money{text-align:right;max-width:180px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 16px;font-weight:400}.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;width:fit-content;max-width:560px;background:var(--fill);color:var(--onfill);padding:12px 18px;z-index:5}
 @media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
@@ -139,7 +140,8 @@ function status(proj, type, p) {
   return { cls: '', text: r ? 'Draft' : D.today > p.end ? 'Due' : 'Not due yet' };
 }
 const tag = s => `<span class="tag ${s.cls}">${s.text}</span>`;
-const seg = () => `<div class="seg" role="group" aria-label="Report type">${['Monthly', 'Quarterly'].map(t => `<button data-act="type" data-v="${t}" aria-pressed="${V.type === t}">${t}</button>`).join('')}</div>`;
+const TYPES = ['Monthly', 'Quarterly', 'Six-monthly'];
+const seg = () => `<div class="seg" role="group" aria-label="Report type">${TYPES.map(t => `<button data-act="type" data-v="${t}" aria-pressed="${V.type === t}">${t}</button>`).join('')}</div>`;
 
 const lakh = v => (+v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lakh taka';
 
@@ -184,7 +186,7 @@ function board() {
 
 /* Entered once for each project, then used in every report. */
 const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'Choose one or more people.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
-  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly report.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress.']];
+  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress.']];
 const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
 /* Chooses people from the Faculty tab of the Sheet. The hidden box holds the answer, one person on each line. */
 const people = v => { const l = String(v || '').split('\n').map(s => s.trim()).filter(Boolean); return l.length ? l : ['']; };
@@ -203,14 +205,14 @@ function picked(box) {
 function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><h1 class="${x.name.length > 60 ? 'long' : ''}">${esc(x.name)}</h1>
-  <p class="mute">Project information. Enter it once, and every monthly and quarterly report will use it. You can change it here at any time. Reports already sent stay as they are.</p>
+  <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p>
   <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
 
 function minePage() {
   const mine = D.projects.filter(p => p.mine && p.active), todo = [], done = [];
-  for (const x of mine) for (const type of ['Monthly', 'Quarterly']) for (const p of D.periods[type]) {
+  for (const x of mine) for (const type of TYPES) for (const p of D.periods[type]) {
     if (!mustReport(x, p)) continue;
     const r = reportOf(x, type, p), item = { x, type, p, r, s: status(x, type, p) };
     if (received(r)) done.push(item); else todo.push(item);
@@ -232,19 +234,20 @@ const inTeam = (project, person) => project.directors.some(d => d.toLowerCase() 
 /* Only Project Division sees this page. Reports always show the amount entered here. */
 function budgetsPage() {
   const live = D.projects.filter(p => p.active);
-  return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. It appears in every monthly and quarterly report by itself, and officers cannot change it. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.</p>
+  return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. It appears in every report by itself, and officers cannot change it. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.</p>
   <div class="box" style="background:var(--soft);padding:20px;margin-bottom:24px"><h3>Upload all budgets together</h3><p>Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.</p>
   <div class="row"><button type="button" class="alt" data-act="budgetList">Download the list</button><label class="btn" for="budgetFile" style="position:relative">Upload a file<input id="budgetFile" type="file" accept=".xlsx,.csv,.txt" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
   <div id="budgetNote" role="status"></div></div>
-  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label for="b-${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.id)}</small></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"></div><small id="w-${esc(p.id)}"></small></div>`).join('')}</div>
+  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label for="b-${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.id)}</small></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"><small id="w-${esc(p.id)}"></small></div><div><input class="money" data-revised="${esc(p.id)}" aria-label="Revised budget, ${esc(p.name)}" inputmode="decimal" autocomplete="off" value="${esc(p.revised)}" placeholder="Revised"></div></div>`).join('')}</div>
   <div class="bar"><span id="budgetTotal"></span><button>Save budgets</button></div></form>`;
 }
-const budgetBoxes = () => [...document.querySelectorAll('#budgetForm input')];
+const budgetBoxes = () => [...document.querySelectorAll('#budgetForm input[name]')];
+const revisedBoxes = () => [...document.querySelectorAll('#budgetForm [data-revised]')].filter(b => plain(b.value) !== plain(b.defaultValue));
 function budgetChanged() {
   if (!$('budgetForm')) return;
   const boxes = budgetBoxes(), changed = boxes.filter(b => plain(b.value) !== plain(b.defaultValue));
   boxes.forEach(b => { $('w-' + b.name).textContent = changed.includes(b) ? 'Was ' + (b.defaultValue || 'blank') : ''; });
-  $('budgetTotal').textContent = `Total ${lakh(total(boxes.map(b => b.value)) || 0)}${changed.length ? `, ${changed.length} not saved yet` : ''}`;
+  $('budgetTotal').textContent = `Total ${lakh(total(boxes.map(b => b.value)) || 0)}${changed.length + revisedBoxes().length ? `, ${changed.length + revisedBoxes().length} not saved yet` : ''}`;
 }
 /* Reads the cells of every sheet in an Excel file, without needing any other software. */
 async function readExcel(buffer) {
@@ -376,15 +379,79 @@ const plain = v => String(v ?? '').replace(/[০-৯]/g, d => '০১২৩৪�
 const total = list => { const n = list.map(plain).filter(v => v !== '' && isFinite(v)); return n.length ? String(Math.round(n.reduce((a, v) => a + +v, 0) * 1e6) / 1e6) : ''; };
 const isNum = c => c.kind === 'number' || c.kind === 'sum';
 function rowTotal(q, row, j) { const list = []; for (let i = j - 1; i >= 0 && isNum(q.columns[i]) && q.columns[i].group === q.columns[j].group; i--) list.push(row[i]); return total(list); }
+/* The total since July: what earlier reports said, plus this report. Empty when the portal cannot know. */
+const tidy = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+function sinceJuly(rows, i) {
+  const u = R.running; if (!u) return '';
+  const n = tidy(rows[i][u.component]), first = rows.findIndex(r => tidy(r[u.component]) === n) === i;
+  if (first && u.end[n]) return u.end[n];
+  return u.known ? total([first ? u.before[n] || '0' : '0', rows[i][u.now]]) : '';
+}
 /* A "total" column adds up the numbers beside it, or can be typed when they are not all known. */
 const allKnown = (q, row, j) => { for (let i = j - 1; i >= 0 && isNum(q.columns[i]) && q.columns[i].group === q.columns[j].group; i--) if (!plain(row[i])) return false; return true; };
 const settle = q => q.columns.forEach((c, j) => { if (c.kind === 'total') (R.answers[q.id] || []).forEach(r => { if (allKnown(q, r, j)) r[j] = ''; }); });
 const shown = q => !q.showIf || R.answers[q.showIf.id] === q.showIf.value;
 const star = q => q.required ? ' <span class="star" aria-hidden="true">*</span>' : '';
+/* Figures from earlier reports, shown beside a question so nobody has to look them up or add them. */
+const colName = c => (c.group ? c.group + ', ' : '') + c.label;
+const isBlank = v => !v?.length || (Array.isArray(v) && !v.some(r => r.some(x => String(x ?? '').trim())));
+const suggested = q => { const v = R.earlier?.answers[q.id]; return isBlank(v) ? null : v; };
+function hint(q) {
+  const v = suggested(q), notes = R.earlier?.notes[q.id] || []; let out = '';
+  if (v) {
+    const row = r => { const cells = q.columns.map((c, j) => { const x = c.kind === 'rowtotal' ? rowTotal(q, r, j) : r[j]; return x ? (j ? `${esc(colName(c))}: <b>${esc(x)}</b>` : `<b>${esc(x)}</b>`) : ''; }); return `<li>${cells.filter(Boolean).join('; ')}</li>`; };
+    out += `<details class="hint" open><summary>From your ${esc(R.earlier.type)} reports</summary>${q.type === 'Table' ? `<ul>${v.map(row).join('')}</ul>` : `<p class="answer"><b>${esc(v)}</b></p>`}
+    ${notes.length ? `<p>${notes.map(esc).join('<br>')}<br>The number of people is not added up, because the same person can appear in more than one month.</p>` : ''}<button type="button" class="alt" data-act="useEarlier" data-q="${esc(q.id)}">${isBlank(R.answers[q.id]) || R.running?.id === q.id ? 'Use these figures' : 'Replace with these figures'}</button></details>`;
+  }
+  const u = R.running;
+  if (u?.id === q.id && Object.values(u.before).some(Number)) out += `<div class="hint"><b>Spent since July, before this report (lakh taka)</b><ul>${Object.entries(u.before).map(([n, x]) => `<li>${esc(n)}: <b>${esc(x)}</b></li>`).join('')}</ul></div>`;
+  if (u?.id === q.id && !u.known && !Object.keys(u.end).length) out += '<p class="help">There is no earlier report this financial year, so please type the total spent since July yourself. From the next report, the portal adds it up.</p>';
+  if (q.id === 'loans_outstanding' && R.owed) out += `<div class="hint" id="owed">${owed()}</div>`;
+  return out;
+}
+function owed() {
+  const q = R.questions.find(x => x.id === 'loans'), sum = g => total((q && shown(q) ? R.answers.loans || [] : []).map(r => r[q.columns.findIndex(c => c.group === g && c.label.includes('টাকা'))])) || '0';
+  const given = sum('ঋণ প্রদান'), back = sum('ঋণ আদায়');
+  return `Last report (${esc(R.owed.label)}): <b>${esc(R.owed.value)}</b>. Add ${given} given and subtract ${back} recovered: <b>${total([R.owed.value, given, '-' + back])}</b>.`;
+}
+/* Says when typed totals and earlier reports disagree. Silent while some months are missing. */
+function differs(q) {
+  const v = suggested(q); if (!v || q.type !== 'Table' || R.earlier.missing.length || isBlank(R.answers[q.id])) return '';
+  const firstGroup = R.questions.find(x => x.id === q.id).columns.find(c => c.group)?.group, kind = q.columns.findIndex(c => c.kind === 'by'), out = [];
+  const plan = q.columns.some(c => c.kind === 'running') ? firstGroup : null;
+  for (const k of kind < 0 ? [''] : q.columns[kind].options) q.columns.forEach((c, j) => {
+    if (!(c.kind === 'sum' || (kind >= 0 && c.kind === 'number')) || c.group === plan) return;
+    const add = rows => total(rows.filter(r => kind < 0 || r[kind] === k).map(r => r[j])) || (kind < 0 ? '' : '0'), theirs = add(v), mine = add(R.answers[q.id]);
+    if (theirs && (mine || '0') !== theirs) out.push(`${k ? k + ', ' : ''}${colName(c)}: ${mine || '0'} here, ${theirs} in the ${R.earlier.type} reports`);
+  });
+  return out.length ? `<b>Different from earlier reports.</b> Please check:<ul>${out.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+}
+const differBox = q => { if (q.type !== 'Table' || !suggested(q)) return ''; const t = differs(q); return `<div class="hint" id="f-${esc(q.id)}-d" ${t ? '' : 'hidden'}>${t}</div>`; };
+function useEarlier(q) {
+  const v = suggested(q); if (!v) return;
+  if (R.running?.id !== q.id) { R.answers[q.id] = JSON.parse(JSON.stringify(v)); return; }
+  // Components keep their rows, and a plan that is already filled in stays.
+  const rows = rowsOf(q), at = R.running.component, plan = q.columns.find(c => c.group)?.group;
+  v.forEach(r => {
+    let mine = rows.find(x => tidy(x[at]) === tidy(r[at]));
+    if (!mine) { mine = q.columns.map(() => ''); rows.push(mine); }
+    r.forEach((x, j) => { if (x && !(q.columns[j].group === plan && mine[j])) mine[j] = x; });
+  });
+  R.answers[q.id] = rows.filter(r => r.some(x => String(x ?? '').trim()));
+}
+/* Totals for each kind of event, so seminar guests are not counted as trainees. */
+function eventTotals(q, rows) {
+  const at = q.columns.findIndex(c => c.kind === 'by'), first = q.columns.findIndex(isNum);
+  if (at < 0) return '';
+  return q.columns[at].options.map(o => {
+    const mine = rows.filter(r => r[at] === o); if (!mine.length) return '';
+    return `<tr><td colspan="${first + 1}">মোট ${esc(o)} (${mine.length}টি)</td>${q.columns.slice(first).map((c, n) => `<td class="sum" data-l="${esc(colName(c))}">${isNum(c) || c.kind === 'rowtotal' ? total(mine.map(r => c.kind === 'rowtotal' ? rowTotal(q, r, first + n) : r[first + n])) || '0' : ''}</td>`).join('')}</tr>`;
+  }).join('');
+}
 const lonely = q => q.label === q.section;   // the section heading already says it
 
 function field(q) {
-  if (R.fixed.includes(q.id) && q.carry === 'Project budget') return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id] || 'Not entered yet')}</div><p class="help">Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
+  if (R.fixed.includes(q.id) && /^Project (revised )?budget$/.test(q.carry)) return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id] || (q.carry === 'Project budget' ? 'Not entered yet' : 'No revised budget'))}</div><p class="help">Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
   if (R.fixed.includes(q.id)) return `<div class="q" id="f-${esc(q.id)}-q"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id])}</div><button class="link" data-act="info" data-id="${esc(R.projectId)}" aria-label="Change ${esc(q.label)}">Change</button></div>`;
   const v = R.answers[q.id] ?? '', id = 'f-' + esc(q.id), err = R.errors[q.id], said = (err ? `aria-invalid="true" aria-describedby="${id}-e"` : '') + (q.required ? ' aria-required="true"' : '');
   const number = q.type === 'Number' || q.type === 'Percent';
@@ -394,8 +461,10 @@ function field(q) {
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
   const name = esc(q.label) + star(q);
-  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${box}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
+  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${hint(q)}${box}${differBox(q)}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
 }
+const hasSum = c => c.kind === 'sum' || c.kind === 'running';
+const columnSum = (c, rows, j) => total(rows.map((r, i) => plain(r[j]) === '' && c.kind === 'running' && R.canEdit ? sinceJuly(rows, i) : r[j])) || '0';
 function table(q, edit) {
   const cols = q.columns, id = 'f-' + esc(q.id), given = R.answers[q.id], rows = given?.length ? given : [cols.map(() => '')];
   const name = c => (c.group ? c.group + ', ' : '') + c.label, two = cols.some(c => c.group), serial = !q.oneRow;
@@ -408,22 +477,26 @@ function table(q, edit) {
     const at = `aria-label="${esc(name(c))}, row ${i + 1}" data-q="${esc(q.id)}" data-r="${i}" data-c="${j}"`, l = `data-l="${esc(name(c))}"`;
     if (c.kind === 'rowtotal') return `<td class="sum" ${l} id="${id}-t${i}-${j}">${esc(rowTotal(q, r, j)) || '–'}</td>`;
     if (!edit) return `<td ${l}>${esc(r[j])}</td>`;
+    if (c.options?.length) return `<td ${l}><select ${at}><option value="">Choose…</option>${r[j] && !c.options.includes(r[j]) ? `<option value="${esc(r[j])}" selected disabled>${esc(r[j])}</option>` : ''}${c.options.map(o => `<option ${o === r[j] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>`;
+    if (c.kind === 'running') return `<td class="num" ${l}><input inputmode="decimal" ${at} id="${id}-t${i}-${j}" value="${esc(r[j])}" placeholder="${esc(sinceJuly(rows, i))}"></td>`;
+    if (c.kind === 'percent') return `<td class="num" ${l}><input inputmode="decimal" ${at} value="${esc(r[j])}" placeholder="0–100"></td>`;
     if (c.kind === 'total') { const sum = rowTotal(q, r, j), auto = allKnown(q, r, j); return `<td class="num" ${l}><input inputmode="decimal" ${at} id="${id}-t${i}-${j}" value="${esc(auto ? sum : r[j])}" placeholder="${esc(sum)}" ${auto ? 'readonly' : ''}></td>`; }
     if (isNum(c)) return `<td class="num" ${l}><input inputmode="decimal" ${at} value="${esc(r[j])}"></td>`;
     if (c.suggest?.length) return `<td ${l}><input list="${id}-l${j}" ${at} value="${esc(r[j])}"></td>`;
     return `<td ${l}><textarea rows="1" ${at}>${esc(r[j])}</textarea></td>`;
   };
-  const sums = cols.some(c => c.kind === 'sum');
+  const sums = cols.some(hasSum), kinds = eventTotals(q, rows);
   return `<table class="stack"><thead><tr>${serial ? `<th ${two ? 'rowspan="2"' : ''}>নং</th>` : ''}${top}${edit && serial ? `<th ${two ? 'rowspan="2"' : ''}></th>` : ''}</tr>${two ? `<tr>${under}</tr>` : ''}</thead>
   <tbody>${rows.map((r, i) => `<tr>${serial ? `<td class="n">${i + 1}</td>` : ''}${cols.map((c, j) => cell(c, j, r, i)).join('')}${edit && serial ? `<td class="x"><button class="link" data-act="delRow" data-q="${esc(q.id)}" data-r="${i}" aria-label="Remove row ${i + 1}">Remove</button></td>` : ''}</tr>`).join('')}</tbody>
-  ${sums ? `<tfoot><tr><td>মোট</td>${cols.map((c, j) => c.kind === 'sum' ? `<td class="sum" data-l="${esc(name(c))}" id="${id}-s${j}">${total(rows.map(r => r[j])) || '0'}</td>` : '<td></td>').join('')}${edit ? '<td></td>' : ''}</tr></tfoot>` : ''}</table>
+  ${cols.some(c => c.kind === 'by') ? `<tfoot id="${id}-k">${kinds}</tfoot>` : sums ? `<tfoot><tr><td>মোট</td>${cols.map((c, j) => hasSum(c) ? `<td class="sum" data-l="${esc(name(c))}" id="${id}-s${j}">${columnSum(c, rows, j)}</td>` : '<td></td>').join('')}${edit ? '<td></td>' : ''}</tr></tfoot>` : ''}</table>
   ${edit ? cols.map((c, j) => c.suggest?.length ? `<datalist id="${id}-l${j}">${c.suggest.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : '').join('') : ''}${edit && serial ? `<button class="alt" data-act="addRow" data-q="${esc(q.id)}" style="margin-top:8px">Add a row</button>` : ''}`;
 }
 /** Refreshes the totals without redrawing, so typing is not interrupted. */
 function retotal(q) {
   const rows = rowsOf(q), set = (id, v) => { const el = $('f-' + q.id + id); if (el) el.textContent = v; };
   q.columns.forEach((c, j) => {
-    if (c.kind === 'sum') set('-s' + j, total(rows.map(r => r[j])) || '0');
+    if (hasSum(c)) set('-s' + j, columnSum(c, rows, j));
+    if (c.kind === 'running') rows.forEach((r, i) => { const el = $(`f-${q.id}-t${i}-${j}`); if (el) el.placeholder = sinceJuly(rows, i); });
     if (c.kind === 'rowtotal') rows.forEach((r, i) => set(`-t${i}-${j}`, rowTotal(q, r, j) || '–'));
     if (c.kind === 'total') rows.forEach((r, i) => {
       const el = $(`f-${q.id}-t${i}-${j}`); if (!el) return;
@@ -432,11 +505,14 @@ function retotal(q) {
       el.readOnly = auto; el.placeholder = sum; if (el !== document.activeElement) el.value = auto ? sum : r[j] || '';
     });
   });
+  if ($(`f-${q.id}-k`)) $(`f-${q.id}-k`).innerHTML = eventTotals(q, rows);
+  if ($(`f-${q.id}-d`)) { const t = differs(q); $(`f-${q.id}-d`).innerHTML = t; $(`f-${q.id}-d`).hidden = !t; }
+  if ($('owed')) $('owed').innerHTML = owed();
 }
 function answer(q) {
   if (!shown(q)) return '';
   const v = R.answers[q.id], table_ = q.type === 'Table' && v?.length;
-  return `<div class="q ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}">${lonely(q) ? '' : `<b class="mute">${esc(q.label)}</b>`}${table_ ? table(q, false) : `<div class="answer">${v?.length ? esc(q.type === 'Date' ? day(v) : v) : '<span class="mute">No answer</span>'}</div>`}</div>`;
+  return `<div class="q ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}">${lonely(q) ? '' : `<b class="mute">${esc(q.label)}</b>`}${table_ ? table(q, false) : `<div class="answer">${v?.length ? esc(q.type === 'Date' ? day(v) : v) : '<span class="mute">No answer</span>'}</div>`}${division() ? differBox(q) : ''}</div>`;
 }
 const mb = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 function filesHtml() {
@@ -447,6 +523,7 @@ function filesHtml() {
 }
 function drawFiles() { if (R && $('files')) $('files').innerHTML = filesHtml(); }
 
+const keepPlace = work => { const y = scrollY; work(); scrollTo(0, y); };
 function reportPage() {
   const st = R.report?.status, sections = [...new Set(R.questions.map(q => q.section))];
   const review = division() && st === 'Submitted', reopen = division() && st === 'Accepted';
@@ -456,11 +533,12 @@ function reportPage() {
   ${R.report?.note ? `<div class="note"><b>Note from Project Division</b>\n${esc(R.report.note)}</div>` : ''}
   ${division() && (st === 'Submitted' || st === 'Accepted') ? `<p>${R.documentUrl ? `<a href="${esc(R.documentUrl)}" target="_blank" rel="noopener">Open the Google Doc copy</a>` : '<button class="alt" data-act="makeDoc">Create the Google Doc copy</button>'}</p>` : ''}
   ${R.canEdit ? `<p class="mute">${R.carried ? 'Details that rarely change, and the plan from your last report, are filled in for you. Please check them. ' : ''}Questions marked <span class="star">*</span> must be answered. You can type numbers in Bangla or English.</p>` : ''}
+  ${R.canEdit && R.earlier ? `<div class="hint"><p><b>You do not need to type the same figures twice.</b> Figures from ${R.earlier.from.map(esc).join(', ')} are shown beside the questions. Check them, and correct them if needed.${R.earlier.missing.length ? ` No report was sent for ${R.earlier.missing.join(', ')}, so please add those figures yourself.` : ''}</p><button type="button" data-act="useAll">Fill in all empty answers from them</button></div>` : ''}
   ${sections.map(s => `<section><h2>${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}</h2>${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
   <h2>Photos, videos and documents</h2>
   ${R.canEdit ? `<p class="mute">Up to ${D.maxFileMb} MB each. Keep this page open until uploads finish.</p><p><label class="btn" for="pick">Add files</label><input id="pick" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></p>` : ''}
   <div class="files" id="files">${filesHtml()}</div>
-  ${R.canEdit ? `<div class="bar"><span id="saved">${R.base ? 'Draft saved' : 'Saves as you type'}</span><button class="alt" data-act="save">Save draft</button><button data-act="submit">Submit report</button></div>` : ''}
+  ${R.canEdit ? `<div class="bar"><span id="saved">${R.base ? 'Draft saved' : 'Saves as you type'}</span><button class="alt" data-act="save">Save draft</button>${D.today < R.period.end ? `<button disabled>Submit from ${day(R.period.end)}</button>` : '<button data-act="submit">Submit report</button>'}</div>` : ''}
   ${review || reopen ? `<h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the officers ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div>` : ''}`;
 }
 
@@ -515,6 +593,11 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  useEarlier: b => { useEarlier(R.questions.find(q => q.id === b.dataset.q)); keepPlace(draw); changed(); toast('Filled in. Please check the figures.'); },
+  useAll: () => {
+    R.questions.forEach(q => { if (R.running?.id === q.id ? R.answers[q.id]?.every(r => isBlank(r[R.running.now])) ?? true : isBlank(R.answers[q.id])) useEarlier(q); });
+    keepPlace(draw); changed(); toast('Filled in. Please check the figures.');
+  },
   personAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', personRow('')); list.lastElementChild.querySelector('select').focus(); },
   personRemove: b => { const box = b.closest('.picker'), list = box.firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = personRow(''); picked(box); list.querySelector('select,input').focus(); },
   budgetList: () => {
@@ -606,8 +689,9 @@ main.addEventListener('submit', e => {
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
     if (e.target.id === 'budgetForm') {
       const budgets = Object.fromEntries(budgetBoxes().filter(b => plain(b.value) !== plain(b.defaultValue)).map(b => [b.name, b.value]));
-      if (!Object.keys(budgets).length) return toast('There is nothing new to save.');
-      const { changed } = await api('saveBudgets', { budgets }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
+      const revised = Object.fromEntries(revisedBoxes().map(b => [b.dataset.revised, b.value]));
+      if (!Object.keys(budgets).length && !Object.keys(revised).length) return toast('There is nothing new to save.');
+      const { changed } = await api('saveBudgets', { budgets, revised }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
     }
     if (e.target.id === 'infoForm') {
       await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
