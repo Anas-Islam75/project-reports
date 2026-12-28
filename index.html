@@ -3,78 +3,99 @@
 <head>
 <meta charset="utf-8">
 <title>Project reporting portal</title>
-<meta name="claude:search" content="A reporting portal for Project Division and the officers of its projects. Officers fill in monthly and quarterly forms for their assigned projects and add photos and videos. Project Division sees who has submitted on a status board, review reports, and manage people and projects. White and black timetable look with red for anything overdue.">
+<meta name="claude:search" content="A reporting portal for Project Division and the officers of its projects. Officers fill in monthly and quarterly forms for their assigned projects and add photos and videos. Project Division sees who has submitted on a status board, review reports, and manage people and projects. Dark green look with colourful countryside drawings, one for each project.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=Noto+Sans+Bengali:wght@400..800&display=swap">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#f1f1f0,#1c1c1c);--line:light-dark(#d4d4d2,#383838);--mute:light-dark(#5c5c5a,#a9a9a7);--red:light-dark(#d10028,#ff5c74);--fill:light-dark(#111,#f3f3f3);--onfill:light-dark(#fff,#111)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#07362b;--deep:#04261e;--ink:#f3faf3;--soft:#0c4637;--line:#1f5f4d;--mute:#b4d3c5;--red:#ff9c86;--fill:#ffc02e;--onfill:#13261d;--ring:#ffc02e}
+section,.list,.box,.paper,#rv{color-scheme:light;--bg:#fff;--ink:#10291f;--soft:#eef6ef;--line:#d3e3d8;--mute:#50695d;--red:#c2321a;--fill:#0a5a43;--onfill:#fff;--ring:#e07a00;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
-header,main,#demo{padding-inline:max(16px,calc((100vw - 1160px)/2))}
-header{border-top:10px solid var(--ink);display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:12px;border-bottom:1px solid var(--line)}
-header b{font-weight:800;font-stretch:112%;margin-right:auto}
-nav{display:flex;flex-wrap:wrap;gap:0 20px}
-nav a{color:var(--mute);text-decoration:none;padding:10px 0;border-bottom:3px solid transparent}
-nav a[aria-current]{color:var(--ink);border-color:var(--red);font-weight:600}
-#who{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:14px}
-#demo{background:var(--soft);padding-block:8px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
-main{padding-block:32px 80px}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 8px;text-wrap:balance;overflow-wrap:anywhere}
-h1.long{font-size:clamp(24px,3.2vw,32px);line-height:1.2}
-h2{font-size:22px;line-height:1.2;font-weight:800;margin:40px 0 12px;padding-top:12px;border-top:4px solid var(--ink)}
-h3{margin:0;font-size:17px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.5 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+header,main,footer,#demo{padding-inline:max(16px,calc((100vw - 1180px)/2))}
+header{background:var(--deep);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:10px;position:relative}
+header::after,footer::before{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:linear-gradient(90deg,#ff6b4a 0 20%,#ffc02e 0 40%,#7ccf4a 0 60%,#35b6df 0 80%,#ea5b98 0);z-index:1}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto}
+.brand img,.crest{width:58px;height:58px;border-radius:50%;background:#fff;display:block;flex:none}
+.brand strong{display:block;font-size:22px;line-height:1.15;font-weight:800}.brand span span{color:var(--mute);font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--ink);text-decoration:none;padding:9px 16px;border-radius:99px;min-height:44px;display:flex;align-items:center;font-weight:600}
+nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--fill);color:var(--onfill)}
+#who{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:15px}
+#demo{background:#ffc02e;color:#13261d;padding-block:6px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+main{padding-block:33px 64px;flex:1;width:100%}
+footer{background:var(--deep);position:relative;padding-block:20px;display:flex;flex-wrap:wrap;gap:6px 28px;justify-content:space-between;font-size:15px;color:var(--mute)}footer::before{top:-5px;bottom:auto}footer b{color:var(--ink)}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.1;font-weight:800;margin:0 0 8px;text-wrap:balance;overflow-wrap:anywhere}
+h1.long{font-size:clamp(23px,2.7vw,31px);line-height:1.25}
+h2{font-size:23px;line-height:1.3;font-weight:700;margin:0 0 16px}
+h3{margin:0;font-size:18px;line-height:1.35;font-weight:700}
 p{margin:0 0 12px;max-width:68ch}.mute{color:var(--mute)}.red{color:var(--red);font-weight:600}
-button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border:2px solid var(--fill);background:var(--fill);color:var(--onfill);cursor:pointer;border-radius:0;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-button.alt{background:transparent;color:var(--ink)}button.link{border:0;background:none;color:inherit;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:8px 20px;border:2px solid var(--fill);background:var(--fill);color:var(--onfill);cursor:pointer;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s,filter .12s}
+button:hover:not(:disabled),.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.alt{background:transparent;color:var(--ink);border-color:var(--mute)}button.link{border:0;background:none;color:inherit;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}main:focus{outline:0}
 a{color:inherit;text-underline-offset:3px}
-input,select,textarea{font:inherit;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--mute);border-radius:0;background:var(--bg);color:var(--ink)}
-input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--red);margin:0;flex:none}
+input,select,textarea{font:inherit;width:100%;min-height:46px;padding:9px 12px;border:1.5px solid #8ba598;border-radius:10px;background:var(--bg);color:var(--ink)}
+input:hover,select:hover,textarea:hover{border-color:var(--fill)}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:#0a5a43;margin:0;flex:none}
 textarea{min-height:110px;resize:vertical}
+section,.box,.paper{border-radius:20px;padding:clamp(18px,2.6vw,30px);margin-bottom:24px}
+.list{border-radius:20px;overflow:hidden;margin-bottom:24px}section .list{border-radius:0;margin:0 0 22px;border-top:1px solid var(--line)}section .list:last-child{margin:0}section .item{padding-inline:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
-.seg{display:flex}.seg button{background:none;color:var(--ink)}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:var(--fill);color:var(--onfill)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px;align-items:end;margin-bottom:24px}
-.big{font-size:clamp(72px,13vw,150px);line-height:.85;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.big small{font-size:.32em;letter-spacing:0;color:var(--mute)}
-.months{display:flex;gap:6px;overflow-x:auto;padding:4px}
-.months button{flex:1 0 74px;flex-direction:column;align-items:stretch;gap:6px;background:none;color:var(--ink);border:0;padding:6px 4px;font-size:14px;font-weight:500;text-align:left}
-.months i{display:flex;flex-direction:column;justify-content:end;height:74px;background:var(--soft)}.months i span{background:var(--mute)}
-.months [aria-pressed=true]{font-weight:800}.months [aria-pressed=true] i span{background:var(--red)}
-.list{border-top:4px solid var(--ink)}
-.item{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 116px;gap:6px 20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.item small{display:block;color:var(--mute);font-size:14px;overflow-wrap:anywhere}
-.tag{display:inline-block;padding:2px 9px;border:1.5px solid currentColor;font-size:14px;font-weight:600}
-.tag.Accepted{background:var(--fill);color:var(--onfill);border-color:var(--fill)}.tag.late,.tag.Returned{color:var(--red)}.tag.late{background:var(--red);border-color:var(--red);color:var(--bg)}
-.q{margin:0 0 22px;max-width:760px}.q>label,.q>b{display:block;font-weight:600;margin-bottom:5px}.q .help{color:var(--mute);font-size:14px;margin:0 0 5px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:16px;background:var(--soft)}.seg button{background:none;border-color:transparent;color:var(--ink);padding-inline:16px}.seg button[aria-pressed=true]{background:var(--fill);color:var(--onfill)}
+/* A picture of the project beside its name */
+.banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);background:var(--deep);color:#f3faf3;border-radius:24px;overflow:hidden;margin-bottom:24px;min-height:270px}
+.banner>div{padding:clamp(20px,3vw,38px);align-self:center}.banner>svg{width:100%;height:0;min-height:100%;display:block}.banner p:last-child{margin:0}
+section>.banner{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,30px)) 22px;border-radius:20px 20px 0 0;min-height:210px;--mute:#b4d3c5;--ink:#f3faf3;--fill:#ffc02e;--onfill:#13261d}
+.big{font-size:clamp(64px,8vw,104px);line-height:.9;font-weight:800;font-variant-numeric:tabular-nums;color:#ffc02e;margin-top:14px}.big small{font-size:.34em;color:#f3faf3;font-weight:600}
+.meter{height:12px;border-radius:9px;background:#1f5f4d;overflow:hidden;margin:14px 0 8px;max-width:340px}.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#7ccf4a,#ffc02e)}
+.months{display:flex;gap:6px;overflow-x:auto;padding:4px;margin-top:14px}
+.months button{flex:1 0 78px;flex-direction:column;align-items:stretch;gap:4px;background:none;color:var(--ink);border:0;padding:8px;font-size:15px;font-weight:600;text-align:left}
+.months i{display:flex;flex-direction:column;justify-content:end;height:78px;background:var(--soft);border-radius:8px;overflow:hidden}.months i span{background:var(--c)}.months button>span{color:var(--mute);font-weight:500}
+.months [aria-pressed=true]{background:var(--fill);color:var(--onfill)}.months [aria-pressed=true]>span{color:inherit}
+.item{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 116px;gap:6px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.pic{display:flex;gap:16px;align-items:center}.pic svg{width:72px;height:72px;border-radius:16px;flex:none}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:700;background:#e3ebe5;color:#2c4439}
+.tag.Accepted{background:#c9efb0;color:#1c4a10}.tag.Submitted{background:#bfe8f7;color:#0b4359}.tag.Returned{background:#ffd9a8;color:#6a3500}.tag.late{background:#c2321a;color:#fff}
+.q{margin:0 0 24px;max-width:760px}.q:last-child{margin-bottom:0}.q>label,.q>b{display:block;font-weight:600;margin-bottom:5px}.q .help{color:var(--mute);font-size:15px;margin:0 0 5px}
 .q .err{color:var(--red);font-weight:600;font-size:15px;margin:5px 0 0}.bad input,.bad select,.bad textarea{border:2px solid var(--red)}
 .opt{color:var(--mute);font-weight:400}.half{max-width:260px}.q.wide{max-width:none}
 .answer{white-space:pre-wrap;overflow-wrap:anywhere}
-table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;padding:6px}td{padding:4px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td.x{width:84px}td.n{width:48px;color:var(--mute)}
-thead th{vertical-align:bottom;line-height:1.3;border:1px solid var(--line)}td input,td textarea{padding:9px 8px}td textarea{min-height:44px;height:44px;field-sizing:content;height:auto}
-tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width:84px}tr:has(input,textarea) :is(td.n,td.sum){padding-top:14px}main:focus{outline:0}td.sum{font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--ink)}td.num input{text-align:right}.wide .scroll{overflow-x:auto}.star{color:var(--red)}
-.note{border:2px solid var(--red);padding:14px 16px;margin:0 0 24px;max-width:760px;white-space:pre-wrap}
+.sec{display:flex;gap:14px;align-items:center}.sec svg{width:46px;height:46px;flex:none}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:15px;padding:7px}td{padding:4px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td.x{width:84px}td.n{width:48px;color:var(--mute)}
+thead th{vertical-align:bottom;line-height:1.3;border:1px solid #c3dbca;background:#e2f1e5}td input,td textarea,td select{padding:9px 8px}td textarea{min-height:46px;height:46px;field-sizing:content;height:auto}
+tfoot td:first-child{white-space:nowrap}td.num{width:104px}td textarea{min-width:84px}tr:has(input,textarea) :is(td.n,td.sum){padding-top:14px}td.sum{font-variant-numeric:tabular-nums}tfoot td{font-weight:700;border-top:2px solid var(--fill);background:#f5faf4}td.num input{text-align:right}.wide .scroll{overflow-x:auto}.star{color:var(--red)}
+.note{background:#ffe9c7;color:#4a2700;border-radius:16px;padding:16px 20px;margin:0 0 24px;max-width:760px;white-space:pre-wrap}
 .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.file{background:var(--soft);padding:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:var(--red)}
-.bar{position:sticky;bottom:0;background:var(--bg);border-top:4px solid var(--ink);padding:12px 0;margin-top:32px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar span{margin-right:auto;color:var(--mute)}
-form.box{background:var(--soft);padding:20px;margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;align-items:end}form.box label{font-weight:600}form.box .full{grid-column:1/-1}
-.sub{margin:-16px 0 28px;border-bottom:1px solid var(--line)}.hint{border-left:4px solid var(--mute);background:var(--soft);padding:10px 14px;margin:0 0 10px;font-size:15px}.hint ul{margin:6px 0 10px;padding-left:20px}.hint p{margin:0 0 8px}.hint summary{cursor:pointer;font-weight:600}
+.file{background:var(--soft);padding:16px;border-radius:14px;overflow-wrap:anywhere}.file progress{width:100%;accent-color:#0a5a43}
+.bar{position:sticky;bottom:0;background:var(--deep);border-radius:18px 18px 0 0;padding:14px 20px;margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:2;box-shadow:0 -4px 18px #0005}.bar span{margin-right:auto;color:var(--mute)}
+form.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;align-items:end}form.box label{font-weight:600}form.box .full{grid-column:1/-1}
+.sub{margin:0 0 28px;background:var(--soft);padding:4px;border-radius:99px;width:fit-content;max-width:100%}.sub a:hover{background:var(--line)}.sub a[aria-current]:hover{background:var(--fill)}
+.hint{background:#e6f4fa;color:#0f3444;border-radius:14px;padding:14px 18px;margin:0 0 14px;font-size:16px;--fill:#0b6186;--onfill:#fff}.hint ul{margin:6px 0 10px;padding-left:20px}.hint p{margin:0 0 8px}.hint summary{cursor:pointer;font-weight:600}main>.hint{margin-bottom:24px}
 .person{display:flex;gap:10px;align-items:center;margin-bottom:8px}.money{text-align:right;max-width:180px}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px 16px;font-weight:400}.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400!important;overflow-wrap:anywhere}
-#toast{position:fixed;left:16px;right:16px;bottom:84px;margin:auto;width:fit-content;max-width:560px;background:var(--fill);color:var(--onfill);padding:12px 18px;z-index:5}
-@media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:14px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
-@media(max-width:640px){.bar span{width:100%}.bar button{flex:1}.hero{grid-template-columns:minmax(0,1fr);gap:20px}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}
-}
-@media print{header,.bar,button,#demo{display:none!important}}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;margin:auto;width:fit-content;max-width:560px;background:#ffc02e;color:#13261d;font-weight:600;border-radius:12px;padding:12px 20px;z-index:5;box-shadow:0 6px 24px #0006}
+/* First page */
+body.welcome main{padding:0;position:relative;display:flex;flex-direction:column}
+.welcome .hello{padding:clamp(28px,5vw,60px) max(16px,calc((100vw - 1180px)/2)) 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.welcome .crest{width:clamp(110px,15vw,190px);height:clamp(110px,15vw,190px)}.welcome .hello p{font-size:19px}.welcome .who{font-size:clamp(20px,2.3vw,27px);font-weight:700;color:#ffc02e;line-height:1.25;margin-bottom:10px}
+.welcome main>svg{width:100%;flex:1;min-height:clamp(230px,38vw,430px);display:block;margin-top:8px}
+#google{color-scheme:light}
+@media(prefers-reduced-motion:no-preference){.scene .spin{animation:spin 9s linear infinite}.scene .bob{animation:bob 4s ease-in-out infinite}.scene .drift{animation:drift 40s ease-in-out infinite alternate}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes drift{to{transform:translateX(90px)}}}
+@media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:15px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
+@media(max-width:700px){.banner{grid-template-columns:minmax(0,1fr);min-height:0}.banner>svg{order:-1;height:170px;min-height:0}.banner>div{padding-block:18px}.bar{padding:10px 14px}.bar span{width:100%;font-size:15px}.bar button{flex:1;padding-inline:8px;font-size:16px}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.sub{border-radius:20px}.welcome .hello{grid-template-columns:minmax(0,1fr);gap:16px}header nav{order:3;width:100%}.pic svg{width:56px;height:56px}}
+@media print{:root,body{--bg:#fff;--ink:#000;--mute:#333;background:#fff;color:#000}header,footer,.bar,button,#demo,svg{display:none!important}.banner{background:none;color:#000;display:block;min-height:0}section{padding:0}}
 </style>
 </head>
 <body>
 <div id="demo" hidden></div>
-<header><b id="brand">Project reporting portal</b><nav id="nav" aria-label="Pages"></nav><div id="who"></div></header>
+<header><div class="brand"><img src="logo.png" alt="BARD logo" width="58" height="58"><span><strong>Project Division, BARD</strong><span id="brand">Project reporting portal</span></span></div><nav id="nav" aria-label="Pages"></nav><div id="who"></div></header>
 <main id="main" tabindex="-1"><p>Loading…</p></main>
+<footer><span><b>Project Division</b>, Bangladesh Academy for Rural Development (BARD)</span><span>Kotbari, Cumilla, Bangladesh</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 /* Paste your Apps Script web app address between the quotes. It ends in /exec */
@@ -145,6 +166,71 @@ const seg = () => `<div class="seg" role="group" aria-label="Report type">${TYPE
 
 const lakh = v => (+v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' lakh taka';
 
+/* ---------- Pictures ---------- */
+/* Every project gets a drawing chosen from the words in its name. Drawings are 200 by 200 and stand on y = 178. */
+const o = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, el = (x, y, a, b, f) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
+const bx = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, sh = (d, f) => `<path d="${d}" fill="${f}"/>`;
+const ln = (d, s, w = 3) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const put = (x, y, s, body) => `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+const SKIN = '#a5683f', DARK = '#2a1a14';
+const man = (x, y, s, shirt, legs = '#23415a', hair = DARK) => put(x, y, s, bx(-11, -32, 9, 32, legs, 3) + bx(2, -32, 9, 32, legs, 3) + ln('M-14-62l-8 27M14-62l8 27', shirt, 7) + o(-22, -33, 4, SKIN) + o(22, -33, 4, SKIN) + sh('M-16-66q16-9 32 0l2 38h-36z', shirt) + sh('M3-70q8 0 13 4l2 38H3z', '#0002') + bx(-4, -77, 8, 10, SKIN) + o(0, -85, 11, SKIN) + sh('M-12-84a12 12 0 0 1 24 0q-5-6-12-6t-12 6z', hair));
+const woman = (x, y, s, sari, edge = '#ffc02e') => put(x, y, s, sh('M-14-66q14-9 28 0l8 66h-44z', sari) + ln('M-22-2h44', edge, 4) + ln('M-13-62l-7 26M13-62l8 24', sari, 7) + o(-20, -34, 4, SKIN) + o(21, -36, 4, SKIN) + sh('M-14-65q22 8 30 38l-5 12q-6-30-28-38z', edge) + sh('M-14-72q-3-27 14-27t14 27z', sari) + o(0, -84, 10, SKIN) + sh('M-10-86a10 10 0 0 1 20 0q-10-7-20 0z', DARK) + o(0, -89, 1.7, '#d7261e'));
+const palm = (x, y, s) => put(x, y, s, ln('M0 0q-6-45 4-88', '#7a4a26', 7) + ['M4-88q-26-18-46 2 26-4 46-2', 'M4-88q26-18 46 2-26-4-46-2', 'M4-88q-24 2-32 28 14-20 32-28', 'M4-88q24 2 32 28-14-20-32-28', 'M4-88q-8-24-26-26 14 12 26 26', 'M4-88q8-24 26-26-14 12-26 26'].map((d, i) => sh(d, i % 2 ? '#2f9a4c' : '#1d7a3e')).join('') + o(0, -82, 4, '#b8651f') + o(8, -82, 4, '#b8651f'));
+const hut = (x, y, s, wall = '#f4d8a4', roof = '#c9472f') => put(x, y, s, bx(-40, -44, 80, 44, wall) + bx(10, -44, 30, 44, '#0001') + sh('M-52-42L-34-74h68l18 32z', roof) + sh('M10-74h24l18 32H20z', '#0002') + bx(-10, -30, 18, 30, '#7a4a26', 2) + bx(-32, -30, 14, 13, '#3c8fae', 2) + bx(17, -30, 14, 13, '#3c8fae', 2));
+const tree = (x, y, s, a = '#2f9a4c', b = '#1d7a3e') => put(x, y, s, sh('M-6 0q4-30 0-56h12q-4 26 0 56z', '#7a4a26') + o(0, -78, 32, b) + o(-20, -66, 20, b) + o(20, -64, 20, b) + o(-10, -86, 20, a));
+const cap = (x, y, s, f, dot) => put(x, y, s, sh('M-15 0q5 45-3 82h36q-8-37-3-82z', '#fff1d8') + sh('M4 0h11q-5 45 3 82H6z', '#0001') + sh('M-48 2a48 46 0 0 1 96 0q-48 15-96 0z', f) + sh('M14-43q34 8 34 45-14 5-28 7 6-30-6-52z', '#0002') + el(-22, -20, 8, 6, dot) + el(6, -30, 7, 5, dot) + el(20, -8, 7, 5, dot));
+const fish = (x, y, s, a, b, turn) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${sh('M46 0l34-24q-8 24 0 48z', b) + sh('M-50 0q46-46 100 0q-54 46-100 0z', a) + sh('M-49 2q48 14 99-2-54 46-99 2z', '#0002') + sh('M-6-25q14-20 32-10l-6 14z', b) + sh('M-28-14q10 14 0 29', '#0000') + ln('M-26-15q9 15 0 30M-8-8q6 8 0 16M8-8q6 8 0 16M24-6q5 6 0 12', '#fff9', 2.5) + o(-36, -5, 4.5, '#fff') + o(-37, -5, 2.4, '#111')}</g>`;
+const bin = (x, f, mark) => put(x, 178, 1, sh('M-24-78h48l-5 74h-38z', f) + sh('M8-78h16l-5 74H9z', '#0002') + bx(-28, -88, 56, 11, f, 4) + bx(-28, -88, 56, 11, '#fff3', 4) + bx(-8, -94, 16, 7, f, 3) + o(-13, -2, 5, '#222') + o(13, -2, 5, '#222') + mark);
+const mill = (x, y, s) => put(x, y, s, sh('M-4 0L-2-110h4L4 0z', '#eef4f2') + `<g transform="translate(0 -110)"><g class="spin">${[0, 120, 240].map(a => `<path transform="rotate(${a})" d="M-3 0Q-9-24 0-62 5-24 3 0z" fill="#fff"/>`).join('')}</g></g>` + o(0, -110, 5, '#ff6b4a'));
+const panel = (x, y, s) => put(x, y, s, ln('M0 0v-24', '#5d6b70', 5) + sh('M-46-18l16-42h72l-16 42z', '#174f96') + ln('M-38-39h72M-22-18l16-42M2-18l16-42', '#8fc7f0', 2) + ln('M-46-18l16-42h72l-16 42z', '#d7e6ee', 3));
+const ART = {
+  village: ['#ffd98a', () => tree(176, 178, .8) + hut(92, 178, 1.45, '#fff0cf') + ln('M24 178V62', '#8a6a4a', 4) + bx(26, 62, 42, 26, '#0a7a4b', 1) + o(45, 75, 8, '#e3342b') + man(60, 178, .62, '#35b6df') + woman(134, 178, .62, '#ea5b98') + man(156, 178, .6, '#ffc02e')],
+  women: ['#ffc4d6', () => ln('M88 132v46M176 132v46', '#6f4022', 7) + sh('M112 128q32 14 62 0l4 34q-34 12-66 0z', '#35b6df') + ln('M118 144q28 8 56 0', '#ffc02e', 4) + bx(80, 124, 104, 9, '#96592e', 3) + sh('M98 124V84q0-10 10-10h56q8 0 8 8v14h-12v-6h-38v34z', '#20303c') + ln('M166 96v28', '#d7e0e4', 3) + o(110, 88, 12, '#ffc02e') + o(110, 88, 5, '#20303c') + bx(140, 66, 10, 9, '#ff6b4a', 2) + woman(46, 178, 1.35, '#c4286b')],
+  tractor: ['#ffe08a', () => bx(132, 74, 7, 34, '#4b5563', 2) + sh('M46 60h46l8 48H40z', '#b8ecf5') + ln('M46 60l-6 48M92 60l8 48M68 60v48', '#c0301e', 5) + bx(36, 52, 66, 10, '#e2452f', 5) + sh('M34 106h120q16 0 16 14v26H40z', '#ef5a3c') + sh('M40 130h130v16H40z', '#0002') + bx(158, 114, 12, 10, '#ffe9a8', 3) + ln('M108 116h36M108 124h36', '#a92a18', 3) + [[64, 144, 34, 17], [150, 158, 20, 9]].map(([x, y, a, b]) => o(x, y, a, '#24292e') + o(x, y, b, '#ffc02e') + o(x, y, 4, '#24292e')).join('') + [6, 14, 184, 192].map((x, i) => ln(`M${x} 178q${i % 2 ? 4 : -4}-24 0-44`, '#5da832', 3) + el(x, 130, 4, 10, '#e9a91b')).join('')],
+  health: ['#c5efe6', () => sh('M126 150C50 106 62 42 98 42q20 0 28 20 8-20 28-20c36 0 48 64-28 108z', '#ff5d5d') + sh('M126 150c76-44 64-108 28-108q-8 0-14 4c34 12 22 70-14 104z', '#0002') + bx(116, 66, 20, 56, '#fff', 4) + bx(98, 84, 56, 20, '#fff', 4) + ln('M148 128q30 6 30 26t-20 20-20-18', '#20303c', 4) + o(138, 152, 7, '#ffc02e') + woman(46, 178, 1.3, '#f7fbff', '#35b6df')],
+  cow: ['#cdeeb0', () => ln('M160 100q14 10 8 38', '#fff', 5) + el(167, 142, 5, 8, DARK) + [60, 78, 128, 146].map((x, i) => bx(x, 130, 13, 44, i % 2 ? '#fff' : '#e3dccf', 3) + bx(x, 168, 13, 10, DARK, 2)).join('') + el(116, 144, 15, 9, '#f2a79a') + sh('M46 100q2-24 28-24h64q26 0 26 26v26q0 14-14 14H66q-20 0-20-18z', '#fff') + sh('M88 76h34q6 26-14 32t-20-32zM138 112q22-10 26 4v12q0 14-14 14-20-12-12-30z', '#7b4526') + sh('M14 80l-12 8q8 12 18 6zM62 80l12 8q-8 12-18 6z', '#7b4526') + sh('M22 66q-10-6-8-18 6 12 16 14zM54 66q10-6 8-18-6 12-16 14z', '#f1dfb8') + sh('M18 78q0-16 20-16t20 16l-4 30q-2 14-16 14t-16-14z', '#fff') + sh('M38 62q20 0 20 16l-2 16q-14-2-18-32z', '#7b4526') + el(38, 114, 15, 10, '#f2a79a') + o(33, 114, 2, DARK) + o(43, 114, 2, DARK) + o(28, 88, 3, DARK) + o(48, 88, 3, '#fff') + o(48, 88, 2, DARK) + put(184, 178, .5, ln('M-4 0v-12M6 0v-12', '#e58a1f', 4) + sh('M-28-44q4 34 30 34t26-34l8-18q-12-4-18 8-8 16-24 12z', '#d8552b') + o(30, -60, 9, '#d8552b') + sh('M39-60l10 4-10 4z', '#ffc02e') + sh('M24-68q2-10 6-2 4-8 7 1z', '#e3342b') + o(32, -62, 2, '#111'))],
+  mushroom: ['#e5d3f7', () => bx(20, 160, 160, 18, '#c08a48', 5) + ln('M30 169h40M82 172h50M142 167h28', '#e3b778', 3) + cap(48, 122, .55, '#f0c27c', '#fff6') + cap(156, 116, .62, '#a9673c', '#fff3') + cap(100, 84, 1, '#cf8d4e', '#fff4') + cap(128, 142, .3, '#f0c27c', '#fff6') + cap(74, 146, .24, '#a9673c', '#fff3')],
+  fish: ['#bfeaf5', () => el(100, 158, 96, 24, '#1384ad') + el(100, 154, 88, 18, '#35b6df') + ln('M34 154q14-6 28 0M130 164q16-6 30 0', '#d4f4fb', 3) + ln('M60 150q-10-20-20-22M68 146q-2-22-8-30M146 150q10-14 20-18', '#e8fbff', 4) + `<g class="bob">${fish(112, 82, 1, '#ff8a3c', '#e2452f', -24)}</g>` + fish(66, 152, .42, '#dfe8ec', '#9fb4bd', 6) + put(164, 160, .5, el(0, 6, 34, 9, '#2f9a4c') + sh('M-22 0q4-30 22-38 18 8 22 38z', '#ff9cc2') + sh('M-10 2q0-26 10-38 10 12 10 38z', '#ffd2e3'))],
+  loom: ['#ffdcb0', () => bx(14, 168, 172, 10, '#7a4a26', 3) + ln('M70 168V112M110 168l12-52', '#96592e', 8) + `<g transform="translate(70 104)"><g class="spin">${[0, 45, 90, 135].map(a => `<path transform="rotate(${a})" d="M0-48V48" stroke="#b36a34" stroke-width="5"/>`).join('')}<circle r="48" fill="none" stroke="#96592e" stroke-width="9"/></g></g>` + o(70, 104, 9, '#ffc02e') + ln('M70 56L124 112M72 152L124 118', '#fff', 2) + el(124, 114, 9, 15, '#fff8ea') + [['#e8503a', '#ffd08a'], ['#fff3da', '#c0301e'], ['#0f8f68', '#ffe08a']].map(([a, b], i) => bx(134, 152 - i * 17, 52, 16, a, 7) + bx(144, 152 - i * 17, 5, 16, b) + bx(168, 152 - i * 17, 5, 16, b)).join('')],
+  madrasa: ['#bfe3fa', () => [24, 162].map(x => bx(x, 66, 14, 112, '#fff6df') + sh(`M${x - 3} 66q10-26 20 0z`, '#12936a')).join('') + bx(36, 104, 128, 74, '#fff0cf') + bx(120, 104, 44, 74, '#0001') + sh('M62 104q-10-44 38-60 48 16 38 60z', '#17a878') + sh('M100 44q48 16 38 60h-22q10-34-16-60z', '#0002') + ln('M100 44V30', '#ffc02e', 3) + sh('M104 18a9 9 0 1 0 5 14 8 8 0 0 1-5-14z', '#ffc02e') + [56, 100, 144].map((x, i) => sh(`M${x - 13} 178v-34q13-24 26 0v34z`, i === 1 ? '#7a4a26' : '#3c8fae')).join('') + put(58, 158, 1, [0, 45, 90, 135].map(a => `<rect x="-4" y="-22" width="8" height="44" rx="2" fill="#ff8a3c" transform="rotate(${a})"/>`).join('') + o(0, 0, 16, '#ff8a3c') + o(0, 0, 7, '#fff0cf')) + man(150, 178, .62, '#fff', '#e8eef0')],
+  care: ['#ffe3b8', () => ln('M34 104v44h42l12 24h14', '#4b5563', 5) + bx(38, 142, 44, 8, '#e2452f', 4) + sh('M42 102q15-9 28 0l4 42H42z', '#35b6df') + ln('M66 108l14 22h14', '#35b6df', 8) + o(95, 130, 4, SKIN) + ln('M60 140h32l4 32', '#23415a', 11) + bx(52, 90, 8, 12, SKIN) + o(56, 82, 13, SKIN) + sh('M42 82a14 14 0 0 1 28 0q-7-7-14-7t-14 7z', DARK) + `<circle cx="52" cy="152" r="25" fill="none" stroke="#20303c" stroke-width="6"/>` + ln('M52 128v48M28 152h48', '#9fb4bd', 2) + o(52, 152, 5, '#ffc02e') + ln('M172 178v-62q0-9-9-8', '#7a4a26', 5) + man(142, 178, 1.2, '#f7f3e6', '#8ec07c', '#f3f3f3') + sh('M134 84q8 12 16 0-1 12-8 13t-8-13z', '#f3f3f3') + sh('M108 68c-12-8-9-18-3-18q3 0 4 4 1-4 5-4c6 0 8 10-6 18z', '#ff5d5d')],
+  boat: ['#ffcf9e', () => el(100, 160, 98, 22, '#1384ad') + el(100, 157, 92, 17, '#35b6df') + `<g class="bob">${ln('M96 142V18', '#6f4022', 5) + sh('M92 24v88H36q48-32 56-88z', '#ff6b4a') + sh('M92 60v24H64q18-10 28-24z', '#ffc02e') + sh('M100 30q42 30 48 80h-48z', '#fff3da') + sh('M12 128q88 34 176 0-10 40-44 42H58q-36-4-46-42z', '#7a4021') + sh('M30 150q70 18 140 0-10 18-26 20H58q-18-2-28-20z', '#0002') + ln('M14 130q86 32 172 0', '#ffc02e', 4) + sh('M94 142q2-30 30-30t30 28q-30 10-60 2z', '#d6a052') + ln('M106 116l-4 28M124 112v32M142 116l4 26', '#a87430', 3) + man(52, 146, .62, '#fff', '#0f8f68') + ln('M42 122L18 172', '#a87430', 3)}</g>` + ln('M10 168q12-5 24 0M150 172q14-5 28 0', '#d4f4fb', 3)],
+  canal: ['#c4ecf7', () => sh('M8 178Q20 92 80 84h44q62 8 70 94z', '#79c043') + sh('M88 84h28q10 40 50 94H36q42-54 52-94z', '#1f9cc7') + sh('M94 84h12q4 44 16 94H78q14-50 16-94z', '#5fd0ee') + ln('M76 150q14-6 26 0M98 122q8-4 16 0', '#e8fbff', 3) + ln('M70 118V72M132 118V72', '#6b7780', 8) + bx(62, 66, 78, 12, '#8c98a0', 3) + bx(84, 78, 34, 26, '#e2452f', 2) + ln('M101 66V50M91 50h20', '#3b454b', 4) + [[26, 170], [40, 148], [54, 128], [180, 170], [164, 148], [150, 128]].map(([x, y]) => ln(`M${x} ${y}q-2-10-7-14M${x} ${y}v-18M${x} ${y}q2-10 7-14`, '#1d7a3e', 3)).join('') + palm(22, 128, .7) + tree(178, 126, .5)],
+  shop: ['#ffd2c2', () => bx(26, 84, 148, 94, '#fff0cf') + bx(38, 112, 78, 48, '#20303c', 3) + [46, 64, 82, 100].map((x, i) => bx(x, 134, 12, 18, ['#ffc02e', '#ea5b98', '#7ccf4a', '#35b6df'][i], 3)).join('') + bx(34, 152, 86, 10, '#96592e', 2) + bx(128, 116, 34, 62, '#0f8f68', 3) + o(156, 148, 2.5, '#ffc02e') + [0, 1, 2, 3, 4, 5, 6].map(i => sh(`M${18 + i * 23.4} 78h23.4v18a11.7 11.7 0 0 1-23.4 0z`, i % 2 ? '#fff' : '#ff6b4a')).join('') + bx(46, 48, 108, 32, '#0a5a43', 6) + o(66, 64, 9, '#ffc02e') + ln('M84 60h54M84 69h36', '#fff', 4) + man(100, 178, .8, '#35b6df') + bx(108, 146, 17, 12, '#ffc02e', 2)],
+  vegetable: ['#dff3b0', () => el(146, 116, 26, 24, '#4fae3c') + ln('M130 108q16 10 30-6M146 94v40', '#c5e89a', 3) + o(56, 118, 19, '#e8402f') + sh('M56 100l-9-6 9 2 5-8v8l10 1z', '#2f7a2f') + `<g transform="rotate(-28 92 92)">${el(92, 92, 14, 34, '#6d3a93')}${sh('M80 66q12-16 24 0l-6 8-6-5-6 5z', '#2f9a4c')}${el(87, 88, 3, 16, '#fff4')}</g>` + sh('M112 74q14 4 16 0l-8 58z', '#ff8a3c') + ln('M120 74q-8-16-14-18M120 74v-24M120 74q8-16 14-18', '#2f9a4c', 4) + o(92, 122, 17, '#ffc02e') + o(114, 122, 14, '#e8402f') + [128, 146, 164].map(y => bx(28, y, 144, 14, '#c98b45', 2)).join('') + bx(34, 124, 12, 56, '#96592e', 2) + bx(154, 124, 12, 56, '#96592e', 2)],
+  wind: ['#bfe6fb', () => el(100, 168, 98, 16, '#35b6df') + sh('M14 168q70-24 172 0-80 18-172 0z', '#f0d48c') + mill(56, 166, 1) + mill(148, 160, .74) + panel(104, 172, 1) + ln('M12 174q-2-16-6-20M12 174v-24M18 174q2-14 6-18M184 172v-22M190 172q0-12 4-16', '#2f9a4c', 3)],
+  light: ['#173a63', () => o(34, 34, 13, '#fff0b8') + o(40, 30, 11, '#173a63') + [[70, 22], [110, 40], [176, 26], [16, 78], [184, 84]].map(([x, y]) => o(x, y, 2, '#fff')).join('') + sh('M118 68L70 178h112z', '#ffe27a66') + sh('M118 68l-26 110h54z', '#ffe27a66') + ln('M62 178V52q0-10 12-8l34 14', '#c9d5da', 6) + bx(54, 170, 17, 8, '#7d8a90', 2) + sh('M98 56l34 8-3 9-34-8z', '#eef4f2') + sh('M36 40l50-18 8 12-50 18z', '#2b7bd0') + ln('M52 34l8 12M69 28l8 12', '#a8d8f8', 2) + woman(112, 178, .6, '#ea5b98') + man(140, 178, .6, '#35b6df')],
+  waste: ['#d2f0c8', () => bin(38, '#2f9a4c', sh('M-10-30q-2-26 20-26-2 24-20 26z', '#fff') + ln('M-12-24l12-18', '#fff', 3)) + bin(100, '#1e88c9', sh('M-7-26v-20l4-5v-8h6v8l4 5v20z', '#fff')) + bin(162, '#ffb71b', bx(-11, -56, 22, 28, '#fff', 2) + ln('M-6-48h12M-6-41h12M-6-34h7', '#d28e00', 2.5)) + put(100, 56, 1, [0, 120, 240].map(a => `<g transform="rotate(${a})">${ln('M-14-20h22', '#0f8f68', 8) + sh('M6-32l18 12L6-8z', '#0f8f68')}</g>`).join(''))],
+  salish: ['#ffe6a6', () => tree(100, 176, 1.75, '#4fae3c', '#2b8a45') + ln('M100 162V74M58 84h84', '#b67a0c', 6) + o(100, 72, 8, '#ffc02e') + ln('M58 84l-15 34M58 84l15 34M142 84l-15 34M142 84l15 34', '#fff3da', 2) + sh('M38 118h40q-4 16-20 16t-20-16zM122 118h40q-4 16-20 16t-20-16z', '#ffc02e') + bx(76, 160, 48, 8, '#b67a0c', 3) + man(24, 178, .72, '#fff', '#35b6df') + woman(56, 178, .7, '#ea5b98') + man(146, 178, .7, '#ff8a3c') + man(178, 178, .72, '#0f8f68', '#5b4636', '#eee')],
+  book: ['#cfeccf', () => sh('M96 160q6-40 0-70h12q-6 30 0 70z', '#7a4a26') + ln('M102 120q-14-6-22-20M102 112q14-6 20-18', '#7a4a26', 5) + o(74, 82, 28, '#1d7a3e') + o(130, 80, 28, '#2b8a45') + o(102, 56, 34, '#2f9a4c') + o(92, 46, 18, '#57b84a') + [[70, 78, '#ff6b4a'], [104, 72, '#ffc02e'], [134, 84, '#ea5b98'], [116, 42, '#ff6b4a'], [86, 100, '#ffc02e']].map(a => o(a[0], a[1], 6, a[2])).join('') + sh('M100 176Q60 146 14 160v-30q50-10 86 18z', '#fff') + sh('M100 176q40-30 86-16v-30q-50-10-86 18z', '#e9f1f4') + sh('M100 180Q60 152 14 166v-6q46-14 86 16 40-30 86-16v6q-46-14-86 14z', '#e2452f') + ln('M28 140q32-4 58 12M28 149q32-4 58 12M172 140q-32-4-58 12M172 149q-32-4-58 12', '#9fb4bd', 2.5)],
+  youth: ['#fbd0e2', () => ln('M150 150V34', '#7a4a26', 5) + sh('M152 36q20-10 38 2v34q-18-12-38-2z', '#0a7a4b') + o(171, 54, 8, '#e3342b') + man(100, 178, 1.3, '#ffc02e') + woman(34, 178, .92, '#7a4fc0', '#ff8a3c') + man(148, 178, 1.12, '#35b6df', '#2b3340') + ln('M84 98L70 62', '#ffc02e', 9) + sh('M66 50L28 24v44z', '#ff6b4a') + bx(60, 42, 18, 16, '#fff', 4) + ln('M20 32L10 26M18 46H6M20 60L10 66', '#e2452f', 4)],
+};
+const WORDS = [['light', /streetlight|সড়কবাতি|সৌর/i], ['fish', /মৎস্য|মাছ|fish/i], ['mushroom', /মাশরুম|mushroom/i], ['cow', /দুগ্ধ|ছাগল|পোল্ট্রি|গবাদি|dairy|livestock/i], ['loom', /খাদি|তাঁত|khadi|handloom/i],
+  ['health', /স্বাস্থ্য|health/i], ['madrasa', /মাদ্রাসা|madrasa/i], ['care', /প্রতিবন্ধী|বয়স্ক|elder|disab/i], ['boat', /পর্যটন|touris/i], ['canal', /খাল |canal|সেচ/i], ['vegetable', /সবজি|vegetable/i],
+  ['wind', /চরাঞ্চল|নবায়নযোগ্য|renewable|solar/i], ['waste', /বর্জ্য|waste/i], ['salish', /সালিশ|বিরোধ|dispute/i], ['youth', /leadership|নেতৃত্ব/i], ['book', /education|environment|পরিবেশ/i], ['shop', /যুব|youth/i],
+  ['women', /নারী|women/i], ['tractor', /কৃষি|farm|agri/i]].map(([k, r]) => [k, new RegExp(r.source.normalize('NFC'), 'i')]);
+const theme = name => (WORDS.find(w => w[1].test(String(name).normalize('NFC'))) || ['village'])[0];
+const tile = name => { const k = theme(name); return `<svg viewBox="0 0 200 200" aria-hidden="true">${bx(0, 0, 200, 200, ART[k][0]) + sh('M0 160q100-18 200 0v40H0z', k === 'light' ? '#0f4d3b' : '#5cab45') + ART[k][1]()}</svg>`; };
+const cloud = (x, y, s) => put(x, y, s, el(0, 0, 44, 15, '#fff') + o(-14, -10, 17, '#fff') + o(12, -14, 21, '#fff'));
+/* The countryside behind every drawing: sky, the Lalmai hills, trees and rice fields. */
+function land(k, w) {
+  const night = k === 'light', s = ART[k]?.[0] || '#9fdcf0', id = 'sky-' + k + w, rep = (n, f) => Array.from({ length: n }, (_, i) => f(i * w / n, i)).join('');
+  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${night ? '#0b2347' : '#5cc3e6'}"/><stop offset="1" stop-color="${night ? '#2f5f8f' : s}"/></linearGradient></defs>${bx(0, 0, w, 360, `url(#${id})`)}
+  ${night ? rep(26, (x, i) => o(x + 12, 14 + i * 37 % 120, 1.6, '#fff')) : o(w * .2, 84, 60, '#fff3') + o(w * .2, 84, 40, '#ffd34d') + `<g class="drift">${cloud(w * .36, 60, 1)}${cloud(w * .72, 42, .8)}${cloud(w * .05, 130, .6)}</g>`}
+  ${sh(`M0 220q${w * .12}-70 ${w * .28}-22t${w * .27}-24 ${w * .25} 14 ${w * .2}-10V360H0z`, night ? '#1a4a63' : '#7fc6b0')}${sh(`M0 246q${w * .18}-48 ${w * .4}-10t${w * .6}-14V360H0z`, night ? '#13504f' : '#45a879')}
+  ${rep(Math.round(w / 46), (x, i) => o(x + 16, 250 - i * 7 % 11, 17 + i * 5 % 9, night ? '#0d4238' : i % 3 ? '#23824a' : '#339a52'))}
+  ${sh(`M0 252h${w}v108H0z`, night ? '#125741' : '#86c94a')}${[262, 276, 294].map((y, i) => sh(`M0 ${y}q${w / 2} ${-14 + i * 4} ${w} 0v${6 + i * 3}q${-w / 2} ${-14 + i * 4} ${-w} 0z`, night ? '#0f4a38' : i % 2 ? '#a9dc5d' : '#5fae3c')).join('')}
+  ${sh(`M0 316q${w / 2}-26 ${w} 0v44H0z`, night ? '#0c4030' : '#3f9440')}`;
+}
+const scene = k => `<svg class="scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${land(k, 640) + (k === 'light' ? '' : palm(74, 306, 1.15) + palm(112, 300, .85) + hut(566, 292, .7, '#fbe3b4', '#d0632f')) + put(172, 42, 1.52, ART[k][1]()) + [30, 132, 520, 590, 616].map((x, i) => ln(`M${x} 348v-14`, '#1d6a33', 3) + o(x, 330, 5, ['#ff6b4a', '#ffc02e', '#ea5b98', '#fff', '#ff6b4a'][i])).join('')}</svg>`;
+const panorama = () => `<svg class="scene" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${land('all', 1600)}${sh('M0 322q400-24 800-4t800-8v50H0z', '#1f9cc7') + ln('M90 344q20-7 40 0M420 338q20-7 40 0M960 346q20-7 40 0M1330 340q20-7 40 0', '#c9f1fb', 3)}
+  ${palm(40, 300, 1.2) + palm(1560, 300, 1.2) + [['village', 60, 116, 1.05], ['cow', 285, 138, .92], ['loom', 470, 142, .9], ['wind', 640, 82, 1.2], ['tractor', 890, 128, 1], ['book', 1090, 112, 1.08], ['shop', 1310, 126, 1]].map(([k, x, y, s]) => put(x, y, s, ART[k][1]())).join('') + put(760, 214, .78, ART.boat[1]())}</svg>`;
+/* Small round pictures for the parts of a report */
+const GLYPH = { doc: 'M14 11h12l7 7v18H14zM19 23h9M19 29h9', people: 'M16 20a4 4 0 1 0 .1 0M30 20a4 4 0 1 0 .1 0M9 35q0-8 7-8t7 8M23 35q0-8 7-8t7 8', chart: 'M11 35h25M15 35V25M23 35V14M31 35V20', cap: 'M9 19l14-7 14 7-14 7zM15 23v8q8 5 16 0v-8M37 19v9', coin: 'M23 11a12 12 0 1 0 .1 0M19 17h9M19 22h9M23 17q6 7-3 8l6 6', talk: 'M10 13h26v16H22l-6 6v-6h-6z', bulb: 'M18 28q-6-4-6-9a11 11 0 0 1 22 0q0 5-6 9v3H18zM19 36h8', plan: 'M11 14h24v21H11zM11 21h24M17 10v6M29 10v6M17 28l4 4 8-7', camera: 'M9 16h7l3-4h8l3 4h7v18H9zM23 19a6 6 0 1 0 .1 0', flag: 'M14 36V11M14 12h19l-5 6 5 6H14' };
+const PART = [[/^(directors|area|budget|organi)/, 'doc'], [/^benef/, 'people'], [/^comp/, 'chart'], [/^train/, 'cap'], [/^(loan|income)/, 'coin'], [/^(meet|aware|advice|challenge)/, 'talk'], [/^innov/, 'bulb'], [/^next/, 'plan'], [/^files/, 'camera']];
+const HUES = ['#ff6b4a', '#ffc02e', '#7ccf4a', '#4cc4ea', '#f27bae', '#b79af0'];
+const part = (id, i, text) => `<h2 class="sec"><svg viewBox="0 0 46 46" aria-hidden="true">${o(23, 23, 23, HUES[i % 6]) + ln(GLYPH[(PART.find(p => p[0].test(id)) || [0, 'flag'])[1]], '#10291f', 2.4)}</svg><span>${text}</span></h2>`;
+
 /* ---------- Pages ---------- */
 const division = () => D.me.role === 'Project Division';
 function pages() {
@@ -156,6 +242,7 @@ const ADMIN = [['budgets', 'Approved budgets'], ['projects', 'Projects'], ['peop
 function draw() {
   $('brand').textContent = D ? D.name : $('brand').textContent;
   if (!D) return;
+  document.body.classList.remove('welcome');
   const list = pages(), asked = location.hash.slice(1), admin = D.me.admin && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
   const here = admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
@@ -174,11 +261,11 @@ function board() {
   const order = { late: 0, Returned: 1, Submitted: 2, '': 3, Accepted: 4 };
   const rows = now.map(x => ({ x, s: status(x, V.type, p), r: reportOf(x, V.type, p) })).sort((a, b) => order[a.s.cls] - order[b.s.cls] || a.x.name.localeCompare(b.x.name));
   if (!D.projects.length) return `<h1>Add your projects to begin</h1><p>Add each project with the Google emails of its officers.</p><div class="row"><a class="btn" href="#projects">Add projects</a></div>`;
-  return `<div class="top"><div><h1>${esc(p.label)}</h1><p class="mute" style="margin:0">Due ${day(p.due)}</p></div>${seg()}</div>
-  <div class="hero"><div><div class="big">${got(p).length}<small> of ${now.length}</small></div><p style="margin:14px 0 0">reports received</p></div>
-  <div class="months" role="group" aria-label="Choose a period">${[...show].reverse().map(q => { const n = need(q).length, g = got(q).length; return `<button data-act="period" data-v="${q.id}" aria-pressed="${q.id === p.id}"><i><span style="height:${n ? g / n * 100 : 0}%"></span></i>${short(q)}<span>${n ? g + '/' + n : 'None due'}</span></button>`; }).join('')}</div></div>
+  return `<div class="banner"><div><h1>${esc(p.label)}</h1><p class="mute">Due ${day(p.due)}</p><div class="big">${got(p).length}<small> of ${now.length}</small></div><div class="meter"><i style="width:${now.length ? got(p).length / now.length * 100 : 0}%"></i></div><p>reports received</p></div>${scene('village')}</div>
+  <div class="paper">${seg()}
+  <div class="months" role="group" aria-label="Choose a period">${[...show].reverse().map((q, i) => { const n = need(q).length, g = got(q).length; return `<button data-act="period" data-v="${q.id}" aria-pressed="${q.id === p.id}" style="--c:${HUES[i % 6]}"><i><span style="height:${n ? g / n * 100 : 0}%"></span></i>${short(q)}<span>${n ? g + '/' + n : 'None due'}</span></button>`; }).join('')}</div></div>
   ${waiting.length && D.today > p.end ? `<p><button class="alt" data-act="remind" data-p="${p.id}">Email a reminder for ${waiting.length} missing report${waiting.length > 1 ? 's' : ''}</button></p>` : ''}
-  <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div>
+  <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div class="pic">${tile(x.name)}<div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div></div>
     <div>${tag(s)}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
     ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
@@ -204,8 +291,8 @@ function picked(box) {
 }
 function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
-  return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><h1 class="${x.name.length > 60 ? 'long' : ''}">${esc(x.name)}</h1>
-  <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p>
+  return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
+  <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
   <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
@@ -224,7 +311,7 @@ function minePage() {
   if (!mine.length) return `<h1>No project assigned yet</h1><p>You are signed in as ${esc(D.me.email)}. Ask Project Division to assign your project to this email.</p>`;
   const of = (list, x) => list.filter(t => t.x === x);
   return `<h1>${ready ? `${ready} report${ready > 1 ? 's' : ''} to send` : 'You are up to date'}</h1><p class="mute">${mine.length} project${mine.length > 1 ? 's' : ''} assigned to you</p>
-  ${mine.map(x => `<section aria-label="${esc(x.name)}"><h2>${esc(x.name)}</h2><p class="mute">${x.budget ? 'Approved budget ' + esc(lakh(x.budget)) : 'No budget entered'}</p>
+  ${mine.map(x => `<section aria-label="${esc(x.name)}"><div class="banner"><div><h2 class="long">${esc(x.name)}</h2><p class="mute">${x.budget ? 'Approved budget ' + esc(lakh(x.budget)) : 'No budget entered'}</p></div>${scene(theme(x.name))}</div>
   ${infoLeft(x) ? `<p>Enter the project information once, and you will not need to type it in every report.</p><p><button data-act="info" data-id="${esc(x.id)}">${infoLeft(x) < INFO.length ? 'Complete' : 'Add'} project information</button></p>` : `<p><button class="link" data-act="info" data-id="${esc(x.id)}">View or change project information</button></p>`}
   <h3>To send</h3><div class="list">${of(todo, x).map(line).join('') || '<p>Nothing is waiting.</p>'}</div>
   <h3>Sent</h3><div class="list">${of(done, x).map(line).join('') || '<p>Reports you submit will appear here.</p>'}</div></section>`).join('')}`;
@@ -235,10 +322,10 @@ const inTeam = (project, person) => project.directors.some(d => d.toLowerCase() 
 function budgetsPage() {
   const live = D.projects.filter(p => p.active);
   return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. It appears in every report by itself, and officers cannot change it. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.</p>
-  <div class="box" style="background:var(--soft);padding:20px;margin-bottom:24px"><h3>Upload all budgets together</h3><p>Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.</p>
+  <div class="box"><h3>Upload all budgets together</h3><p>Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.</p>
   <div class="row"><button type="button" class="alt" data-act="budgetList">Download the list</button><label class="btn" for="budgetFile" style="position:relative">Upload a file<input id="budgetFile" type="file" accept=".xlsx,.csv,.txt" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
   <div id="budgetNote" role="status"></div></div>
-  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label for="b-${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.id)}</small></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"><small id="w-${esc(p.id)}"></small></div><div><input class="money" data-revised="${esc(p.id)}" aria-label="Revised budget, ${esc(p.name)}" inputmode="decimal" autocomplete="off" value="${esc(p.revised)}" placeholder="Revised"></div></div>`).join('')}</div>
+  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label class="pic" for="b-${esc(p.id)}">${tile(p.name)}<span><b>${esc(p.name)}</b><small>${esc(p.id)}</small></span></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"><small id="w-${esc(p.id)}"></small></div><div><input class="money" data-revised="${esc(p.id)}" aria-label="Revised budget, ${esc(p.name)}" inputmode="decimal" autocomplete="off" value="${esc(p.revised)}" placeholder="Revised"></div></div>`).join('')}</div>
   <div class="bar"><span id="budgetTotal"></span><button>Save budgets</button></div></form>`;
 }
 const budgetBoxes = () => [...document.querySelectorAll('#budgetForm input[name]')];
@@ -339,7 +426,7 @@ function projectsPage() {
   <label class="full" for="pnew">Add officer emails<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full"><b>Officers for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
-  <div class="list">${D.projects.map(p => `<div class="item"><div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small><button class="link" data-act="info" data-id="${esc(p.id)}">Project information${infoLeft(p) ? ' (not complete)' : ''}</button></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
+  <div class="list">${D.projects.map(p => `<div class="item"><div class="pic">${tile(p.name)}<div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No officer emails yet'}</small></div></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small><button class="link" data-act="info" data-id="${esc(p.id)}">Project information${infoLeft(p) ? ' (not complete)' : ''}</button></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
 }
 
 function peoplePage() {
@@ -528,18 +615,18 @@ function reportPage() {
   const st = R.report?.status, sections = [...new Set(R.questions.map(q => q.section))];
   const review = division() && st === 'Submitted', reopen = division() && st === 'Accepted';
   return `<p><button class="link" data-act="back">Back to reports</button></p>
-  <h1 class="${R.projectName.length > 60 ? 'long' : ''}">${esc(R.projectName)}</h1><p class="mute">${R.type} report, ${esc(R.period.label)}. Due ${day(R.period.due)}.</p>
-  ${st && st !== 'Draft' ? `<p>${tag({ cls: st, text: st })} ${R.report.submittedAt ? `Sent ${day(R.report.submittedAt)} by ${esc(R.report.submittedBy)}` : ''}</p>` : ''}
+  <div class="banner"><div><h1 class="${R.projectName.length > 40 ? 'long' : ''}">${esc(R.projectName)}</h1><p class="mute">${R.type} report, ${esc(R.period.label)}. Due ${day(R.period.due)}.</p>
+  ${st && st !== 'Draft' ? `<p>${tag({ cls: st, text: st })} ${R.report.submittedAt ? `Sent ${day(R.report.submittedAt)} by ${esc(R.report.submittedBy)}` : ''}</p>` : ''}</div>${scene(theme(R.projectName))}</div>
   ${R.report?.note ? `<div class="note"><b>Note from Project Division</b>\n${esc(R.report.note)}</div>` : ''}
   ${division() && (st === 'Submitted' || st === 'Accepted') ? `<p>${R.documentUrl ? `<a href="${esc(R.documentUrl)}" target="_blank" rel="noopener">Open the Google Doc copy</a>` : '<button class="alt" data-act="makeDoc">Create the Google Doc copy</button>'}</p>` : ''}
   ${R.canEdit ? `<p class="mute">${R.carried ? 'Details that rarely change, and the plan from your last report, are filled in for you. Please check them. ' : ''}Questions marked <span class="star">*</span> must be answered. You can type numbers in Bangla or English.</p>` : ''}
   ${R.canEdit && R.earlier ? `<div class="hint"><p><b>You do not need to type the same figures twice.</b> Figures from ${R.earlier.from.map(esc).join(', ')} are shown beside the questions. Check them, and correct them if needed.${R.earlier.missing.length ? ` No report was sent for ${R.earlier.missing.join(', ')}, so please add those figures yourself.` : ''}</p><button type="button" data-act="useAll">Fill in all empty answers from them</button></div>` : ''}
-  ${sections.map(s => `<section><h2>${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}</h2>${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
-  <h2>Photos, videos and documents</h2>
+  ${sections.map((s, i) => `<section>${part(R.questions.find(q => q.section === s).id, i, `${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}`)}${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
+  <section>${part('files', sections.length, 'Photos, videos and documents')}
   ${R.canEdit ? `<p class="mute">Up to ${D.maxFileMb} MB each. Keep this page open until uploads finish.</p><p><label class="btn" for="pick">Add files</label><input id="pick" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></p>` : ''}
-  <div class="files" id="files">${filesHtml()}</div>
+  <div class="files" id="files">${filesHtml()}</div></section>
   ${R.canEdit ? `<div class="bar"><span id="saved">${R.base ? 'Draft saved' : 'Saves as you type'}</span><button class="alt" data-act="save">Save draft</button>${D.today < R.period.end ? `<button disabled>Submit from ${day(R.period.end)}</button>` : '<button data-act="submit">Submit report</button>'}</div>` : ''}
-  ${review || reopen ? `<h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the officers ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div>` : ''}`;
+  ${review || reopen ? `<section><h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the officers ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div></section>` : ''}`;
 }
 
 const say = t => { if ($('saved')) $('saved').textContent = t; };
@@ -707,7 +794,8 @@ addEventListener('beforeunload', e => { if (!demo && (dirty || (R && uploading()
 function signOut(message) { token = null; D = R = null; U = []; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
 async function signInPage(message) {
   $('nav').innerHTML = $('who').innerHTML = '';
-  main.innerHTML = `<h1>Send your project reports in one place</h1><p>Sign in with the Google email the Project Division has approved for you.</p><p class="red" id="msg">${esc(message)}</p><div id="google" style="min-height:44px">Loading sign-in…</div>`;
+  document.body.classList.add('welcome');
+  main.innerHTML = `<div class="hello"><img class="crest" src="logo.png" alt="Bangladesh Academy for Rural Development, Cumilla"><div><p class="who">Project Division, Bangladesh Academy for Rural Development (BARD)</p><h1>Send your project reports in one place</h1><p>Sign in with the Google email the Project Division has approved for you.</p><p class="red" id="msg">${esc(message)}</p><div id="google" style="min-height:44px">Loading sign-in…</div></div></div>${panorama()}`;
   if (demo) { $('google').innerHTML = `<div class="row">${demo.people.map(p => `<button data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}</div>`; return; }
   if (!API_URL) { $('google').innerHTML = '<p>This website is not connected yet. Add the Apps Script address near the top of index.html.</p>'; return; }
   try {
@@ -726,6 +814,7 @@ async function signInPage(message) {
   } catch (e) { $('google').textContent = ''; $('msg').textContent = e.message; }
 }
 async function start() {
+  document.body.classList.remove('welcome');
   main.innerHTML = '<p>Loading your reports…</p>';
   await reload();
   const open = JSON.parse(store.get('open') || 'null');
